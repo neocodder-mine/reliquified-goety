@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "relicgoety:item/flaming_quiver"
+  },
+  "overrides": [
+    {
+      "predicate": { "relics:flawless": 1 },
+      "model": "relicgoety:item/flaming_quiver_flawless"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "relicgoety:item/corrupted_seeds"
+  },
+  "overrides": [
+    {
+      "predicate": { "relics:flawless": 1 },
+      "model": "relicgoety:item/corrupted_seeds_flawless"
+    }
+  ]
+}

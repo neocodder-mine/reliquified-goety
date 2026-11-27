@@ -1,0 +1,14 @@
+.gradle/
+/build/
+/run/
+/out/
+/.idea/
+*.iml
+/reference/
+.env
+.env.*
+!.env.example
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+/tools/convert_relic_models_to_bbmodel.js

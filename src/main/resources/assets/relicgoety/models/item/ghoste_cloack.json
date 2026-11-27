@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "relicgoety:item/ghoste_cloack"
+  },
+  "overrides": [
+    {
+      "predicate": { "relics:flawless": 1 },
+      "model": "relicgoety:item/ghoste_cloack_flawless"
+    }
+  ]
+}

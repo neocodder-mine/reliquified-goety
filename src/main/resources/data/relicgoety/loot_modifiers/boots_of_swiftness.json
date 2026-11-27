@@ -1,0 +1,27 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "goety:chests/shrine_loot"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "goety:chests/shrine_treasure"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "goety:chests/wind_shrine_vault"
+        }
+      ]
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.15
+    }
+  ],
+  "table": "relicgoety:relics/boots_of_swiftness"
+}
