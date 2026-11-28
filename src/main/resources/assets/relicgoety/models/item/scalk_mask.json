@@ -1,3 +1,6 @@
 {
-  "parent": "goety:item/sonic_boom_focus"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "relicgoety:item/scalk_mask"
+  }
 }

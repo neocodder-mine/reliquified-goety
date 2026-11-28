@@ -5,9 +5,12 @@ import com.Polarice3.Goety.api.magic.ISpell;
 import com.Polarice3.Goety.api.magic.SpellType;
 import com.Polarice3.Goety.common.items.magic.DarkWand;
 import it.hurts.sskirillss.relics.api.events.relic.abilities.ability.AbilityModeSwitchEvent;
+import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
 import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -36,6 +39,20 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
     private static final int GUARD_DURATION = 6 * 20;
     private static final int CAST_LIFETIME = 30 * 20;
     private static final ThreadLocal<Cast> CURRENT_CAST = new ThreadLocal<>();
+
+    @Override
+    public RelicTemplate constructDefaultRelicTemplate() {
+        return super.constructDefaultRelicTemplate().toBuilder()
+                .loot(LootTemplate.builder()
+                        .entry(LootEntry.builder()
+                                .dimension(".*")
+                                .biome(".*")
+                                .table("goety:chests/.*")
+                                .weight(250)
+                                .build())
+                        .build())
+                .build();
+    }
 
     @Override
     AbilityStatTemplate createStatTemplate() {

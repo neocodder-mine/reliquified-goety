@@ -1,7 +1,10 @@
 package org.mirror.relicgoety;
 
+import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
 
 final class ScalkMaskItem extends ResearchRelicItem {
     static final String DAMAGE = "damage";
@@ -10,6 +13,20 @@ final class ScalkMaskItem extends ResearchRelicItem {
     static final String COOLDOWN = "cooldown";
     static final String SOUL_COST = "soul_cost";
     static final String FOURFOLD = "fourfold";
+
+    @Override
+    public RelicTemplate constructDefaultRelicTemplate() {
+        return super.constructDefaultRelicTemplate().toBuilder()
+                .loot(LootTemplate.builder()
+                        .entry(LootEntry.builder()
+                                .dimension(".*")
+                                .biome(".*")
+                                .table("minecraft:chests/ancient_city")
+                                .weight(300)
+                                .build())
+                        .build())
+                .build();
+    }
 
     @Override
     AbilityStatTemplate createStatTemplate() {
