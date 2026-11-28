@@ -33,5 +33,5 @@ These relics are found exclusively in select Goety chests. Look for them in plac
 | --- | --- |
 | Code | Neocodder |
 | Artist | KIm_931 |
-| Model Artist | Faroner & Holodilnik |
+| Model Artist | Faroner a.k.a Holodilnik |
 
