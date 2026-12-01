@@ -1,6 +1,7 @@
 package org.mirror.relicgoety;
 
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
+import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingOption;
 import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingTemplate;
@@ -34,7 +35,7 @@ final class CompulsionPearlItem extends ResearchRelicItem {
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility()
+        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
                 .stat(stat(AREA_DURATION, 15, 20, 60))
                 .stat(stat(SINGLE_DURATION, 25, 30, 90))
                 .rankModifier(1, GRACE)

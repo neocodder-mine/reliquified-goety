@@ -108,13 +108,13 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
-    compileOnly "curse.maven:relics-mod-445274:9339150"
-    runtimeOnly "curse.maven:relics-mod-445274:9339150"
+    compileOnly "maven.modrinth:relics-mod:0.12.13"
+    runtimeOnly "maven.modrinth:relics-mod:0.12.13"
     compileOnly "curse.maven:goety-586095:9319042"
     runtimeOnly "curse.maven:goety-586095:9319042"
     compileOnly "curse.maven:curios-309927:6529130"
     runtimeOnly "curse.maven:curios-309927:6529130"
-    runtimeOnly "curse.maven:shatterbyte-lib-916747:9478818"
+    runtimeOnly "maven.modrinth:shatterbyte-lib:aIleBDMN"
     runtimeOnly "curse.maven:architectury-api-419699:5472559"
 
 }

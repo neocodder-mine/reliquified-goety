@@ -127,7 +127,7 @@ final class CompulsionPearl {
     }
 
     private static int stat(AbilityData ability, String id) {
-        return (int) Math.round(ability.getStatData(id).getValue());
+        return (int) Math.round(ResearchRelicItem.statValue(ability, id));
     }
 
     private static int targetMask(AbilityData ability) {

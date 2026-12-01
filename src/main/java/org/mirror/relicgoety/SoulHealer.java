@@ -33,7 +33,7 @@ final class SoulHealer {
             return;
         }
 
-        player.heal(Math.round(ability.getStatData("healing").getValue()));
+        player.heal(Math.round(ResearchRelicItem.statValue(ability, "healing")));
         if (player.getHealth() <= previousHealth) {
             return;
         }

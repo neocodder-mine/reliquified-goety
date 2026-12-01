@@ -33,7 +33,7 @@ public final class SwiftnessBoots {
             }
             return;
         }
-        double bonus = Math.round(ability.getStatData(BootsOfSwiftnessItem.SPEED).getValue()) / 100.0;
+        double bonus = Math.round(ResearchRelicItem.statValue(ability, BootsOfSwiftnessItem.SPEED)) / 100.0;
         if (applied == null || applied.amount() != bonus) {
             speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED_ID, bonus,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));

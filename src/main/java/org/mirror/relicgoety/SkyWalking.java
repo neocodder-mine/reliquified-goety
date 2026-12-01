@@ -53,7 +53,7 @@ public final class SkyWalking {
         } else if (state.armed) {
             state.armed = false;
             if (player.getDeltaMovement().y <= 0) {
-                state.remaining = (int) Math.round(ability.getStatData(BootsOfSwiftnessItem.DURATION).getValue()) * 20;
+                state.remaining = (int) Math.round(ResearchRelicItem.statValue(ability, BootsOfSwiftnessItem.DURATION)) * 20;
             }
         }
     }

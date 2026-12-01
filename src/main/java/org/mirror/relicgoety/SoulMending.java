@@ -38,8 +38,8 @@ public final class SoulMending {
             return false;
         }
 
-        int durability = Math.clamp(Math.round(ability.getStatData("durability").getValue()), 1, stack.getMaxDamage());
-        long cooldown = Math.max(90, Math.round(ability.getStatData("cooldown").getValue()));
+        int durability = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, "durability")), 1, stack.getMaxDamage());
+        long cooldown = Math.max(90, Math.round(ResearchRelicItem.statValue(ability, "cooldown")));
         player.setData(ReliquifiedGoety.SOUL_MENDING_READY_AT, now + cooldown * 20);
         if (SEHelper.getSoulsAmount(player, durability)) {
             SEHelper.decreaseSoulsNoDiscount(player, durability);
@@ -48,7 +48,7 @@ public final class SoulMending {
             if (player.getHealth() > 4) {
                 player.setHealth(player.getHealth() - 4);
             } else {
-                int hunger = (int) Math.max(45, Math.round(ability.getStatData("hunger").getValue()));
+                int hunger = (int) Math.max(45, Math.round(ResearchRelicItem.statValue(ability, "hunger")));
                 player.addEffect(new MobEffectInstance(MobEffects.HUNGER, hunger * 20, 0));
             }
         }

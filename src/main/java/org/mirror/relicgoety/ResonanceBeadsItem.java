@@ -7,6 +7,7 @@ import com.Polarice3.Goety.common.items.magic.DarkWand;
 import it.hurts.sskirillss.relics.api.events.relic.abilities.ability.AbilityModeSwitchEvent;
 import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
+import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
 import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
@@ -61,7 +62,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility()
+        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
                 .stat(stat(GUARD, 2, 3, 6))
                 .modes(GUARD, QUICKEN)
                 .rankModifier(5, QUICKEN);
@@ -149,7 +150,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         var mark = state.marks.get(id);
         if (mark == null || mark.expires <= now || mark.beads != cast.beads) {
             if (target.isAlive()) {
-                long window = Math.clamp(Math.round(ability.getStatData(WINDOW).getValue()), 6, 10);
+                long window = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, WINDOW)), 6, 10);
                 state.marks.put(id, new Mark(cast.school, cast.beads, now + window * 20));
                 showMark(player, target);
             }
@@ -163,7 +164,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         player.getCooldowns().addCooldown(ReliquifiedGoety.RESONANCE_BEADS.get(), COOLDOWN);
         boolean quicken = QUICKEN.equals(ability.getMode())
                 && ability.getRankModifierData(QUICKEN).isUnlocked();
-        float guard = Math.clamp(Math.round(ability.getStatData(GUARD).getValue()), 2, 6);
+        float guard = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GUARD)), 2, 6);
         state.reward = new Reward(cast.beads, quicken, guard, now + (quicken ? COOLDOWN : GUARD_DURATION));
         awardExperience(ability, 12);
         player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.75F, 1.3F);

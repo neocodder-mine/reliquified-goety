@@ -21,14 +21,14 @@ final class GhosteCloack {
             return;
         }
 
-        long interval = Math.clamp(Math.round(ability.getStatData(GhosteCloackItem.HIT_INTERVAL).getValue()), 5, 15);
+        long interval = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GhosteCloackItem.HIT_INTERVAL)), 5, 15);
         int hits = player.getData(ReliquifiedGoety.CLOAK_HITS) + 1;
         if (hits < interval) {
             player.setData(ReliquifiedGoety.CLOAK_HITS, hits);
             return;
         }
         player.removeData(ReliquifiedGoety.CLOAK_HITS);
-        float reduction = Math.clamp(Math.round(ability.getStatData(GhosteCloackItem.REDUCTION).getValue()), 10, 50);
+        float reduction = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GhosteCloackItem.REDUCTION)), 10, 50);
         event.setNewDamage(event.getNewDamage() * (1 - reduction / 100));
         ResearchRelicItem.awardExperience(ability, 16);
         player.serverLevel().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1,

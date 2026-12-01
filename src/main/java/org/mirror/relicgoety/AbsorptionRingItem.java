@@ -45,7 +45,6 @@ final class AbsorptionRingItem extends ResearchRelicItem {
                 .stat(stat(HEALTH_THRESHOLD, 40, 36, 20))
                 .stat(stat(DAMAGE, 2, 3, 8))
                 .rankModifier(5, SHOCKWAVE)
-                .modes("enabled", "disabled")
                 .experienceSources(ExperienceSourcesTemplate.builder().source(RELEASE).build())
                 .build());
     }

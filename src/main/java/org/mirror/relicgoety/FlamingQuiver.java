@@ -32,7 +32,7 @@ public final class FlamingQuiver {
     private FlamingQuiver() {}
 
     static long shotsPerCharge(AbilityData ability) {
-        return Math.round(ability.getStatData(FlamingQuiverItem.SHOTS).getValue());
+        return Math.round(ResearchRelicItem.statValue(ability, FlamingQuiverItem.SHOTS));
     }
 
     public static boolean spendShot(ServerPlayer player, AbstractArrow firstArrow, boolean crossbow) {
@@ -53,7 +53,7 @@ public final class FlamingQuiver {
         long shotsPerCharge = shotsPerCharge(ability);
         int used = charge.shotsUsed() + 1;
         if (used >= shotsPerCharge) {
-            long seconds = Math.round(ability.getStatData(FlamingQuiverItem.COOLDOWN).getValue());
+            long seconds = Math.round(ResearchRelicItem.statValue(ability, FlamingQuiverItem.COOLDOWN));
             stack.set(component, new ChargeState(0, now + seconds * 20));
         } else {
             stack.set(component, new ChargeState(used, 0));

@@ -59,8 +59,7 @@ public final class GhostForm extends MobEffect {
 
     private static Optional<AbilityData> equippedBreath(ServerPlayer player) {
         return ReliquifiedGoety.GHOSTE_CLOACK.get()
-                .equippedAbility(player, "back", GhosteCloackItem.BREATH)
-                .filter(ability -> !"disabled".equals(ability.getMode()));
+                .equippedAbility(player, "back", GhosteCloackItem.BREATH);
     }
 
     static void onDamage(LivingDamageEvent.Post event) {
@@ -74,7 +73,7 @@ public final class GhostForm extends MobEffect {
             return;
         }
         equippedBreath(player).ifPresent(ability -> {
-                    int duration = (int) Math.round(ability.getStatData("duration").getValue()) * 20;
+                    int duration = (int) Math.round(ResearchRelicItem.statValue(ability, "duration")) * 20;
                     var state = player.getData(ReliquifiedGoety.GHOST_STATE);
                     state.dimension = player.level().dimension();
                     state.ceiling = player.getY() + ASCENT_LIMIT;

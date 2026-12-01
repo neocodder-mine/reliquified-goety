@@ -115,7 +115,7 @@ final class ScalkMask {
     }
 
     private static int stat(AbilityData ability, String name, int min, int max) {
-        return Math.clamp(Math.round(ability.getStatData(name).getValue()), min, max);
+        return Math.clamp(Math.round(ResearchRelicItem.statValue(ability, name)), min, max);
     }
 
     private static void strike(ServerPlayer player, Vec3 direction, Charge charge, Set<UUID> hit) {

@@ -6,10 +6,14 @@ import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.ExperienceSourcesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
 import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
+import it.hurts.sskirillss.relics.api.relics.data.RelicData;
+import it.hurts.sskirillss.relics.api.relics.abilities.stats.StatStackingType;
+import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.init.RelicsScalingModels;
 import it.hurts.sskirillss.relics.items.relics.base.data.leveling.LevelingTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.RelicItem;
 import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import java.util.Optional;
@@ -19,6 +23,27 @@ abstract class ResearchRelicItem extends RelicItem {
     private static final String ABILITY = "attunement";
     private static final String USE = "use";
     abstract AbilityStatTemplate createStatTemplate();
+
+    @Override
+    public RelicData getRelicData(LivingEntity entity, ItemStack stack) {
+        var data = super.getRelicData(entity, stack);
+        var abilities = data.getAbilitiesData();
+        for (var entry : abilities.getComponent().getAbilities().entrySet()) {
+            var component = entry.getValue();
+            var mode = component.getMode();
+            if (!"enabled".equals(mode) && !"disabled".equals(mode)) {
+                continue;
+            }
+            var ability = abilities.getAbilityData(entry.getKey());
+            if (ability != null && ability.getTemplate().getModes().isEmpty()) {
+                ability.setComponent(component.toBuilder()
+                        .mode("")
+                        .enabled(!"disabled".equals(mode))
+                        .build());
+            }
+        }
+        return data;
+    }
 
     AbilityData ability(Player player, ItemStack stack) {
         return getRelicData(player, stack).getAbilitiesData().getAbilityData(ABILITY);
@@ -30,14 +55,20 @@ abstract class ResearchRelicItem extends RelicItem {
 
     Optional<AbilityData> equippedAbility(Player player, String slot, String abilityId) {
         return CuriosApi.getCuriosInventory(player)
-                .flatMap(inventory -> inventory.findFirstCurio(stack -> stack.is(this), false, slot))
-                .map(result -> getRelicData(player, result.stack()).getAbilitiesData().getAbilityData(abilityId))
-                .filter(ability -> ability.canPlayerUse(player));
+                .flatMap(inventory -> inventory.findCurios(stack -> stack.is(this), false, slot).stream()
+                        .map(result -> getRelicData(player, result.stack()).getAbilitiesData().getAbilityData(abilityId))
+                        .filter(ability -> ability != null && ability.canPlayerUse(player))
+                        .findFirst());
     }
 
     double value(AbilityData ability) {
         var stat = getDefaultAbilityTemplate(ABILITY).getStats().keySet().iterator().next();
-        return Math.round(ability.getStatData(stat).getValue());
+        return Math.round(statValue(ability, stat));
+    }
+
+    static double statValue(AbilityData ability, String id) {
+        var stat = ability.getStatData(id);
+        return stat.getStacking().clampedTotal(stat.getValue());
     }
 
     static void awardExperience(AbilityData ability, double amount) {
@@ -47,6 +78,7 @@ abstract class ResearchRelicItem extends RelicItem {
     @Override
     public RelicTemplate constructDefaultRelicTemplate() {
         return RelicTemplate.builder()
+                .activeContainers(RelicsRelicContainers.CURIOS.get())
                 .leveling(LevelingTemplate.builder().initialCost(100).step(100).maxRank(maxRank()).build())
                 .abilities(abilities().build())
                 .build();
@@ -68,10 +100,10 @@ abstract class ResearchRelicItem extends RelicItem {
     }
 
     AbilityTemplate.AbilityTemplateBuilder upgradeableAbility(String id) {
-        // Relics adds ceil(current cap * modifier) per rank. Both schedules end at 35.
+        // Each weighted ability contributes 35 levels at the final rank.
         var builder = switch (maxRank()) {
-            case 5 -> AbilityTemplate.builder(id).initialMaxLevel(10).maxLevelRankModifier(0.24);
-            case 10 -> AbilityTemplate.builder(id).initialMaxLevel(11).maxLevelRankModifier(0.092);
+            case 5 -> AbilityTemplate.builder(id).levelContribution(10).levelContributionRankModifier(0.24);
+            case 10 -> AbilityTemplate.builder(id).levelContribution(11).levelContributionRankModifier(0.092);
             default -> throw new IllegalStateException("No 35-step progression for rank " + maxRank());
         };
         return builder.research(ResearchTemplate.builder()
@@ -82,6 +114,7 @@ abstract class ResearchRelicItem extends RelicItem {
 
     static AbilityStatTemplate stat(String id, int first, int best, int target) {
         return AbilityStatTemplate.builder(id)
+                .stacking(StatStackingType.BEST)
                 .initialValue(first, best)
                 .thresholdValue(Math.min(first, target), Math.max(first, target))
                 .targetValue(RelicsScalingModels.ADDITIVE.get(), target)

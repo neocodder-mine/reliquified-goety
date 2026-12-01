@@ -16,6 +16,7 @@ final class BootsOfSwiftnessItem extends ResearchRelicItem {
     @Override
     AbilitiesTemplate.AbilitiesTemplateBuilder abilities() {
         return super.abilities().ability(upgradeableAbility(SKY_WALK)
+                .levelWeight(0)
                 .requiredLevel(5)
                 .stat(stat(DURATION, 6, 10, 30))
                 .build());

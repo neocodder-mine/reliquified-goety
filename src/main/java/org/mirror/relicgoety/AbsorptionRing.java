@@ -56,7 +56,7 @@ public final class AbsorptionRing {
     }
 
     private static int stat(AbilityData ability, String id) {
-        return (int) Math.round(ability.getStatData(id).getValue());
+        return (int) Math.round(ResearchRelicItem.statValue(ability, id));
     }
 
     private static boolean roll(ServerPlayer player, AbilityData ability, String chance) {
@@ -211,7 +211,8 @@ public final class AbsorptionRing {
     private static void reward(ServerPlayer player, AbilityData absorption, int souls, float health) {
         ResearchRelicItem.awardExperience(absorption, 3);
         var torment = absorption.getAbilitiesData().getAbilityData(AbsorptionRingItem.TORMENT);
-        if (!torment.canPlayerUse(player)) {
+        // Disabling Torment prevents release but preserves charging.
+        if (!torment.isUnlocked()) {
             return;
         }
 
@@ -270,7 +271,7 @@ public final class AbsorptionRing {
     private static AbilityData readyTorment(ServerPlayer player) {
         var torment = ReliquifiedGoety.ABSORPTION_RING.get()
                 .equippedAbility(player, "ring", AbsorptionRingItem.TORMENT).orElse(null);
-        return torment != null && !"disabled".equals(torment.getMode()) && state(stack(torment)).charge() >= 1
+        return torment != null && state(stack(torment)).charge() >= 1
                 ? torment : null;
     }
 
