@@ -77,6 +77,9 @@ public final class ReliquifiedGoety {
             ATTACHMENTS.register("resonance_cast", () -> AttachmentType.<ResonanceBeadsItem.Cast>builder(() -> null).build());
     static final Supplier<AttachmentType<ScalkMask.State>> SCALK_MASK_STATE =
             ATTACHMENTS.register("scalk_mask_state", () -> AttachmentType.builder(ScalkMask.State::new).build());
+    static final Supplier<AttachmentType<ScalkMaskCast>> SCALK_MASK_CAST =
+            ATTACHMENTS.register("scalk_mask_cast", () -> AttachmentType.builder(() -> ScalkMaskCast.EMPTY)
+                    .sync(ScalkMaskCast.STREAM_CODEC).build());
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
     static final Supplier<DataComponentType<AbsorptionRing.State>> ABSORPTION_CHARGE =

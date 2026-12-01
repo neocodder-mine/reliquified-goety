@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": ["LivingEntityMixin", "ProjectileWeaponItemMixin", "ServerMovementMixin", "ItemStackBreakMixin", "GhostPlayerMixin", "AreaEffectCloudMixin", "GoetySoulRewardMixin", "GoetyWandMixin", "PlayerMeleeMixin"],
   "client": [
+    "client.DiscordWidgetMixin",
     "client.RenderTypeAccess",
     "client.RenderTypeStateAccess",
     "client.RenderTextureAccess",

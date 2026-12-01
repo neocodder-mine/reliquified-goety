@@ -28,6 +28,7 @@ final class ScalkMask {
                 state.charge = null;
                 state.needsRelease = false;
             }
+            stopCastAnimation(player);
             return;
         }
         if (player.isAlive() && !player.isSpectator()
@@ -45,15 +46,21 @@ final class ScalkMask {
             return;
         }
         long now = player.serverLevel().getGameTime();
+        var animation = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
+        if (animation != null && animation.released() && now - animation.startedAt() >= ScalkMaskCast.RELEASE_TICKS) {
+            player.removeData(ReliquifiedGoety.SCALK_MASK_CAST);
+        }
         if (state.heldUntil <= now || !player.isShiftKeyDown() || !player.isAlive() || player.isSpectator()) {
             state.charge = null;
             state.needsRelease = false;
+            stopCastAnimation(player);
             return;
         }
         var mask = ReliquifiedGoety.SCALK_MASK.get();
         var ability = mask.equippedAbility(player, "head").orElse(null);
         if (ability == null || player.getCooldowns().isOnCooldown(mask)) {
             state.charge = null;
+            stopCastAnimation(player);
             return;
         }
         if (state.needsRelease) {
@@ -67,16 +74,19 @@ final class ScalkMask {
                 state.needsRelease = true;
                 return;
             }
-            state.charge = new Charge(stack, now + stat(ability, ScalkMaskItem.PREPARATION, 3, 6) * 20,
+            int preparation = stat(ability, ScalkMaskItem.PREPARATION, 3, 6) * 20;
+            state.charge = new Charge(stack, now + preparation,
                     stat(ability, ScalkMaskItem.DAMAGE, 4, 10), stat(ability, ScalkMaskItem.RANGE, 8, 15),
                     cost, stat(ability, ScalkMaskItem.COOLDOWN, 2, 6) * 20,
                     ability.getRankModifierData(ScalkMaskItem.FOURFOLD).isEnabled());
+            player.setData(ReliquifiedGoety.SCALK_MASK_CAST, new ScalkMaskCast(now, preparation, false));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE,
                     SoundSource.PLAYERS, 1, 1);
         }
         var charge = state.charge;
         if (charge.stack != stack) {
             state.charge = null;
+            stopCastAnimation(player);
             return;
         }
         if (now < charge.readyAt) {
@@ -91,11 +101,13 @@ final class ScalkMask {
         state.charge = null;
         state.needsRelease = true;
         if (!SEHelper.getSoulsAmount(player, charge.cost)) {
+            stopCastAnimation(player);
             player.displayClientMessage(Component.translatable("item.relicgoety.scalk_mask.no_souls", charge.cost), true);
             return;
         }
 
         SEHelper.decreaseSoulsNoDiscount(player, charge.cost);
+        player.setData(ReliquifiedGoety.SCALK_MASK_CAST, new ScalkMaskCast(now, 0, true));
         player.getCooldowns().addCooldown(mask, charge.cooldown);
         var forward = player.getLookAngle();
         Vec3[] directions = charge.fourfold
@@ -112,6 +124,13 @@ final class ScalkMask {
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM,
                 SoundSource.PLAYERS, 3, 1);
         player.displayClientMessage(Component.empty(), true);
+    }
+
+    private static void stopCastAnimation(ServerPlayer player) {
+        var cast = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
+        if (cast != null && !cast.released()) {
+            player.removeData(ReliquifiedGoety.SCALK_MASK_CAST);
+        }
     }
 
     private static int stat(AbilityData ability, String name, int min, int max) {

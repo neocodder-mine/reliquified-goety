@@ -2,11 +2,11 @@
 
 ## 0.4
 
-- Updated compatibility to Relics 0.12.13 and OctoLib 0.6.3.3.
-- Migrated progression settings to the current Relics API.
-- Set the Boots of Swiftness maximum relic level to 35 and the Ghost Cloak maximum relic level to 70.
-- Kept the remaining relic level contributions and stat targets unchanged.
-- Configured duplicate relic stats to use the best available value without adding their bonuses together.
+- Added support for **Relics 0.12.13**.
+- Adapted progression to the new automatic ability scaling system.
+- Set the maximum level of **Boots of Swiftness to 35** and **Ghost Cloak to 70**.
+- Equipped copies of the same relic now use **the best value for each stat**.
 - Replaced the Ghost Breath and Torment mode switches with the standard Relics ability toggle.
-- Preserved enabled/disabled settings from existing copies; Torment continues to charge while its release is disabled.
-- Kept both Beads of Two Schools modes and the current Soul Healer mechanics.
+- Added migration for existing enabled/disabled settings. Torment continues to charge while its release is disabled.
+- Added the **Scalk Mask model**.
+- Updated dependencies: **OctoLib 0.6.3.3+** and **NeoForge 21.1.265+** are now required.

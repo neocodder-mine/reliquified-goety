@@ -8,7 +8,7 @@ Reliquified Goety is an addon for Relics and Goety that adds nine relics built a
 
 Each relic uses the Relics progression system. Earn experience by using your relics, research their abilities, and rank them up to unlock new effects.
 
-Requires Minecraft 1.21.1, NeoForge, Relics 0.12.13 or newer, Goety 3.2.2 or newer, Curios API, and OctoLib 0.6.3.3 or newer.
+Requires Minecraft 1.21.1, NeoForge 21.1.265 or newer, Relics 0.12.13 or newer, Goety 3.2.2 or newer, Curios API, and OctoLib 0.6.3.3 or newer.
 
 ## Relics
 

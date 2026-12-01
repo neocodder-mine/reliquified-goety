@@ -5,6 +5,7 @@ import it.hurts.sskirillss.relics.init.RelicsRelicStyles;
 import java.io.IOException;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -13,6 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
@@ -52,8 +54,15 @@ final class ClientRenderers {
     }
 
     @SubscribeEvent
+    static void registerModels(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) ScalkMaskModel::reload);
+    }
+
+    @SubscribeEvent
     static void registerCurios(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> CuriosRendererRegistry.register(
-                ReliquifiedGoety.BOOTS_OF_SWIFTNESS.get(), SwiftnessBootsRenderer::new));
+        event.enqueueWork(() -> {
+            CuriosRendererRegistry.register(ReliquifiedGoety.BOOTS_OF_SWIFTNESS.get(), SwiftnessBootsRenderer::new);
+            CuriosRendererRegistry.register(ReliquifiedGoety.SCALK_MASK.get(), ScalkMaskRenderer::new);
+        });
     }
 }

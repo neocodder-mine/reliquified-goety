@@ -13,6 +13,7 @@ import it.hurts.sskirillss.relics.init.RelicsScalingModels;
 import it.hurts.sskirillss.relics.items.relics.base.data.leveling.LevelingTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.RelicItem;
 import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,12 @@ abstract class ResearchRelicItem extends RelicItem {
     private static final String ABILITY = "attunement";
     private static final String USE = "use";
     abstract AbilityStatTemplate createStatTemplate();
+
+    @Override
+    public String getURI(LivingEntity entity, ItemStack stack) {
+        return "https://neocodder-mine.github.io/mirror-studio/wiki.html?mod=reliquified&article="
+                + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+    }
 
     @Override
     public RelicData getRelicData(LivingEntity entity, ItemStack stack) {
