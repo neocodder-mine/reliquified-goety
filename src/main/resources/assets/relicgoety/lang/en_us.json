@@ -80,5 +80,13 @@
   "relics.description.underwater_whip.ability.attunement.rank_modifier.current": "While your head is submerged in water, the whip reaches 2 blocks farther.",
   "relics.description.underwater_whip.ability.attunement.rank_modifier.slowing": "Underwater hits slow targets by 30% for 1.5 seconds. Further hits refresh the duration.",
   "relics.description.underwater_whip.ability.attunement.rank_modifier.return_wave": "A successful underwater hit produces one delayed return swing dealing 50% damage. It must hit targets itself, shares the original cooldown, and cannot produce another return swing.",
-  "relics.description.underwater_whip.ability.attunement.experience_source.use": "+3 relic XP for a swing that hits at least one target. Additional targets and return swings grant no extra XP."
+  "relics.description.underwater_whip.ability.attunement.experience_source.use": "+3 relic XP for a swing that hits at least one target. Additional targets and return swings grant no extra XP.",
+  "item.relicgoety.protective_belt": "Protective Belt",
+  "relics.description.protective_belt.description": "Equip in the Curios belt slot to surround yourself with Goety magic shields.",
+  "relics.description.protective_belt.ability.attunement": "Bulwark",
+  "relics.description.protective_belt.ability.attunement.description": "Automatically creates %1$s shields that last until broken while the belt is equipped. Recovery takes %2$s seconds after the last shield breaks. Strong hits consume several shields. Removing the belt or disabling the ability removes its shields and starts recovery. Existing shields from Goety spells are not replaced. Does not cost souls.",
+  "relics.description.protective_belt.ability.attunement.experience_source.use": "+3 relic XP for each broken belt shield. Expiration, removal and shields from other sources grant no XP.",
+  "relics.description.protective_belt.ability.attunement.rank_modifier.soul_fragments": "Each belt shield broken by a creature attack grants 3 souls. Fire damage, fall damage and removing the belt grant no souls.",
+  "relics.description.protective_belt.ability.attunement.rank_modifier.reinforced": "Increases the damage required to break each additional belt shield by 5. With default Goety settings, the threshold rises from 15 to 20 damage. Shields from other sources are unchanged.",
+  "relics.description.protective_belt.ability.attunement.rank_modifier.last_stand": "When damage breaks the last belt shield, grants Resistance I for 3 seconds, reducing applicable damage by 20%."
 }

@@ -84,6 +84,9 @@ public final class ReliquifiedGoety {
     static final Supplier<AttachmentType<ScalkMaskCast>> SCALK_MASK_CAST =
             ATTACHMENTS.register("scalk_mask_cast", () -> AttachmentType.builder(() -> ScalkMaskCast.EMPTY)
                     .sync(ScalkMaskCast.STREAM_CODEC).build());
+    static final Supplier<AttachmentType<ProtectiveBelt.State>> PROTECTIVE_BELT_STATE =
+            ATTACHMENTS.register("protective_belt_state", () -> AttachmentType.builder(() -> ProtectiveBelt.State.EMPTY)
+                    .serialize(ProtectiveBelt.State.CODEC).copyOnDeath().build());
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
     static final Supplier<DataComponentType<AbsorptionRing.State>> ABSORPTION_CHARGE =
@@ -116,6 +119,9 @@ public final class ReliquifiedGoety {
 
     static final DeferredHolder<Item, UnderwaterWhipItem> UNDERWATER_WHIP =
             ITEMS.register("underwater_whip", UnderwaterWhipItem::new);
+
+    static final DeferredHolder<Item, ProtectiveBeltItem> PROTECTIVE_BELT =
+            ITEMS.register("protective_belt", ProtectiveBeltItem::new);
 
     public ReliquifiedGoety(IEventBus modBus) {
         modBus.addListener(ScalkMaskInput::register);
@@ -151,5 +157,6 @@ public final class ReliquifiedGoety {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ResonanceBeadsItem::onUseStart);
         NeoForge.EVENT_BUS.addListener(ResonanceBeadsItem::onTick);
         NeoForge.EVENT_BUS.addListener(ScalkMask::onTick);
+        NeoForge.EVENT_BUS.addListener(ProtectiveBelt::onPlayerTick);
     }
 }

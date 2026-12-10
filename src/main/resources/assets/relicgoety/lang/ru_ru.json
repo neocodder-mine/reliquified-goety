@@ -80,5 +80,13 @@
   "relics.description.underwater_whip.ability.attunement.rank_modifier.current": "При погружении головы в воду длина хлыста увеличивается на 2 блока.",
   "relics.description.underwater_whip.ability.attunement.rank_modifier.slowing": "Подводные попадания замедляют цели на 30% на 1,5 сек. Повторные попадания обновляют длительность.",
   "relics.description.underwater_whip.ability.attunement.rank_modifier.return_wave": "Успешное подводное попадание вызывает один отложенный обратный взмах с 50% урона. Он должен самостоятельно попасть по целям, использует общий откат и не вызывает следующие взмахи.",
-  "relics.description.underwater_whip.ability.attunement.experience_source.use": "+3 опыта реликвии за взмах, попавший хотя бы по одной цели. Дополнительные цели и обратный взмах не дают лишнего опыта."
+  "relics.description.underwater_whip.ability.attunement.experience_source.use": "+3 опыта реликвии за взмах, попавший хотя бы по одной цели. Дополнительные цели и обратный взмах не дают лишнего опыта.",
+  "item.relicgoety.protective_belt": "Защитный пояс",
+  "relics.description.protective_belt.description": "Наденьте в слот пояса Curios, чтобы окружить себя магическими щитами Goety.",
+  "relics.description.protective_belt.ability.attunement": "Оплот",
+  "relics.description.protective_belt.ability.attunement.description": "Автоматически создаёт %1$s щита, которые не исчезают со временем, пока пояс надет. После разрушения последнего щита начинается восстановление на %2$s сек. Сильные удары расходуют несколько щитов. Снятие пояса или отключение способности убирает его щиты и запускает восстановление. Щиты от заклинаний Goety не заменяются. Не расходует души.",
+  "relics.description.protective_belt.ability.attunement.experience_source.use": "+3 опыта реликвии за каждый разрушенный щит пояса. Снятие, истечение времени и щиты из других источников не дают опыта.",
+  "relics.description.protective_belt.ability.attunement.rank_modifier.soul_fragments": "Каждый щит пояса, разрушенный атакой существа, даёт 3 души. Урон от огня, падения и снятие пояса души не дают.",
+  "relics.description.protective_belt.ability.attunement.rank_modifier.reinforced": "Порог урона для разрушения каждого дополнительного щита пояса повышается на 5. При стандартных настройках Goety — с 15 до 20 ед. На щиты из других источников не влияет.",
+  "relics.description.protective_belt.ability.attunement.rank_modifier.last_stand": "После разрушения последнего щита пояса уроном накладывает Сопротивление I на 3 сек., снижая подходящий урон на 20%."
 }
