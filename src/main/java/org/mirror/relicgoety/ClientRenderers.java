@@ -1,5 +1,6 @@
 package org.mirror.relicgoety;
 
+import com.Polarice3.Goety.client.render.GulfTentacleRenderer;
 import it.hurts.sskirillss.relics.client.style.base.RelicStyle;
 import it.hurts.sskirillss.relics.init.RelicsRelicStyles;
 import java.io.IOException;
@@ -41,6 +42,7 @@ final class ClientRenderers {
     @SubscribeEvent
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ReliquifiedGoety.THROWN_SEEDS.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ReliquifiedGoety.WATER_WHIP.get(), GulfTentacleRenderer::new);
     }
 
     @SubscribeEvent

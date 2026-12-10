@@ -51,6 +51,10 @@ public final class ReliquifiedGoety {
             () -> EntityType.Builder.<ThrownCorruptedSeeds>of(ThrownCorruptedSeeds::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(4)
                     .build(MOD_ID + ":thrown_corrupted_seeds"));
+    static final Supplier<EntityType<UnderwaterWhip>> WATER_WHIP = ENTITIES.register("underwater_whip",
+            () -> EntityType.Builder.<UnderwaterWhip>of(UnderwaterWhip::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(20).noSave().noSummon()
+                    .build(MOD_ID + ":underwater_whip"));
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
     private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MOD_ID);
@@ -110,8 +114,12 @@ public final class ReliquifiedGoety {
     static final DeferredHolder<Item, ScalkMaskItem> SCALK_MASK =
             ITEMS.register("scalk_mask", ScalkMaskItem::new);
 
+    static final DeferredHolder<Item, UnderwaterWhipItem> UNDERWATER_WHIP =
+            ITEMS.register("underwater_whip", UnderwaterWhipItem::new);
+
     public ReliquifiedGoety(IEventBus modBus) {
         modBus.addListener(ScalkMaskInput::register);
+        modBus.addListener(UnderwaterWhip::registerAttributes);
         ITEMS.register(modBus);
         PARTICLES.register(modBus);
         ENTITIES.register(modBus);

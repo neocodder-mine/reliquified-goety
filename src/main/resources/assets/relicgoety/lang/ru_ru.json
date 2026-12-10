@@ -71,5 +71,14 @@
   "relics.description.corrupted_seeds.ability.attunement.experience_source.use": "+12 опыта реликвии за создание облака яда.",
   "relics.description.soul_healer.ability.attunement.experience_source.use": "+16 опыта реликвии за успешное срабатывание лечения.",
   "relics.description.ghoste_cloack.ability.attunement.experience_source.use": "+16 опыта реликвии за ослабленный удар.",
-  "relics.description.flaming_quiver.ability.attunement.experience_source.use": "+3 опыта реликвии за каждый выстрел, подожжённый колчаном."
+  "relics.description.flaming_quiver.ability.attunement.experience_source.use": "+3 опыта реликвии за каждый выстрел, подожжённый колчаном.",
+  "item.relicgoety.underwater_whip": "Подводный хлыст",
+  "entity.relicgoety.underwater_whip": "Водяной хлыст",
+  "relics.description.underwater_whip.description": "Держите хлыст в любой руке. Он выпускает водяное щупальце, а при погружении головы в воду получает дополнительные свойства от рангов.",
+  "relics.description.underwater_whip.ability.attunement": "Водяной хлыст",
+  "relics.description.underwater_whip.ability.attunement.description": "ПКМ выпускает хлыст, наносящий %1$s ед. урона противникам перед носителем на расстоянии до %2$s блоков. Удерживайте ПКМ для повторных взмахов после перезарядки в %3$s сек. Один взмах может задеть несколько целей, но каждую — только один раз. Не расходует души.",
+  "relics.description.underwater_whip.ability.attunement.rank_modifier.current": "При погружении головы в воду длина хлыста увеличивается на 2 блока.",
+  "relics.description.underwater_whip.ability.attunement.rank_modifier.slowing": "Подводные попадания замедляют цели на 30% на 1,5 сек. Повторные попадания обновляют длительность.",
+  "relics.description.underwater_whip.ability.attunement.rank_modifier.return_wave": "Успешное подводное попадание вызывает один отложенный обратный взмах с 50% урона. Он должен самостоятельно попасть по целям, использует общий откат и не вызывает следующие взмахи.",
+  "relics.description.underwater_whip.ability.attunement.experience_source.use": "+3 опыта реликвии за взмах, попавший хотя бы по одной цели. Дополнительные цели и обратный взмах не дают лишнего опыта."
 }

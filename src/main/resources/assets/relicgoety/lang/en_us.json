@@ -71,5 +71,14 @@
   "relics.description.corrupted_seeds.ability.attunement.experience_source.use": "+12 relic XP for spawning a poison cloud.",
   "relics.description.soul_healer.ability.attunement.experience_source.use": "+16 relic XP for a successful healing activation.",
   "relics.description.ghoste_cloack.ability.attunement.experience_source.use": "+16 relic XP for each softened hit.",
-  "relics.description.flaming_quiver.ability.attunement.experience_source.use": "+3 relic XP for each shot ignited by the quiver."
+  "relics.description.flaming_quiver.ability.attunement.experience_source.use": "+3 relic XP for each shot ignited by the quiver.",
+  "item.relicgoety.underwater_whip": "Underwater Whip",
+  "entity.relicgoety.underwater_whip": "Water Whip",
+  "relics.description.underwater_whip.description": "Hold the whip in either hand. Use it to lash out with a tentacle of water; its rank bonuses work while your head is submerged.",
+  "relics.description.underwater_whip.ability.attunement": "Water Whip",
+  "relics.description.underwater_whip.ability.attunement.description": "Use to strike enemies in front of you for %1$s damage within %2$s blocks. Hold Use to repeat after the %3$s-second cooldown. Each swing can hit several targets, but each target only once. Does not cost souls.",
+  "relics.description.underwater_whip.ability.attunement.rank_modifier.current": "While your head is submerged in water, the whip reaches 2 blocks farther.",
+  "relics.description.underwater_whip.ability.attunement.rank_modifier.slowing": "Underwater hits slow targets by 30% for 1.5 seconds. Further hits refresh the duration.",
+  "relics.description.underwater_whip.ability.attunement.rank_modifier.return_wave": "A successful underwater hit produces one delayed return swing dealing 50% damage. It must hit targets itself, shares the original cooldown, and cannot produce another return swing.",
+  "relics.description.underwater_whip.ability.attunement.experience_source.use": "+3 relic XP for a swing that hits at least one target. Additional targets and return swings grant no extra XP."
 }
