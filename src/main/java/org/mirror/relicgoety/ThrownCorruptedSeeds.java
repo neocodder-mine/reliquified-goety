@@ -9,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -66,7 +65,7 @@ final class ThrownCorruptedSeeds extends ThrowableItemProjectile {
         if (owner != null && owner.level() == level) {
             cloud.setOwner(owner);
         }
-        cloud.setPotionContents(new PotionContents(Potions.POISON));
+        cloud.setPotion(Potions.POISON);
         cloud.setRadius(3);
         cloud.setWaitTime(0);
         cloud.setDuration(cloudDuration);

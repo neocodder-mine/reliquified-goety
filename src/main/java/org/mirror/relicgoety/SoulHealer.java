@@ -3,7 +3,7 @@ package org.mirror.relicgoety;
 import com.Polarice3.Goety.utils.SEHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 
 final class SoulHealer {
     private static final int CHECK_INTERVAL = 20;
@@ -12,8 +12,11 @@ final class SoulHealer {
 
     private SoulHealer() {}
 
-    static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()
+    static void onPlayerTick(PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
+            return;
+        }
+        if (!(event.player instanceof ServerPlayer player) || !player.isAlive()
                 || (player.tickCount + player.getId()) % CHECK_INTERVAL != 0) {
             return;
         }

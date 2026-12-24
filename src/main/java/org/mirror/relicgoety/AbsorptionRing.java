@@ -8,9 +8,8 @@ import com.Polarice3.Goety.utils.TotemFinder;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
+import org.mirror.relicgoety.ResearchRelicItem.Ability;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,8 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 public final class AbsorptionRing {
     private static final double SHOCKWAVE_RADIUS = 5;
@@ -44,26 +42,26 @@ public final class AbsorptionRing {
     private AbsorptionRing() {}
 
     static State state(ItemStack stack) {
-        return stack.getOrDefault(ReliquifiedGoety.ABSORPTION_CHARGE.get(), State.EMPTY);
+        return ReliquifiedGoety.ABSORPTION_CHARGE.get(stack);
     }
 
     private static void setState(ItemStack stack, State state) {
-        stack.set(ReliquifiedGoety.ABSORPTION_CHARGE.get(), state);
+        ReliquifiedGoety.ABSORPTION_CHARGE.set(stack, state);
     }
 
-    private static ItemStack stack(AbilityData ability) {
-        return ability.getAbilitiesData().getRelicData().getStack();
+    private static ItemStack stack(Ability ability) {
+        return ability.stack();
     }
 
-    private static int stat(AbilityData ability, String id) {
+    private static int stat(Ability ability, String id) {
         return (int) Math.round(ResearchRelicItem.statValue(ability, id));
     }
 
-    private static boolean roll(ServerPlayer player, AbilityData ability, String chance) {
+    private static boolean roll(ServerPlayer player, Ability ability, String chance) {
         return player.getRandom().nextInt(100) < stat(ability, chance);
     }
 
-    private static AbilityData equipped(ServerPlayer player) {
+    private static Ability equipped(ServerPlayer player) {
         return ReliquifiedGoety.ABSORPTION_RING.get().equippedAbility(player, "ring").orElse(null);
     }
 
@@ -120,14 +118,12 @@ public final class AbsorptionRing {
 
     private static boolean isMeleeTool(ItemStack stack) {
         return stack.getItem() instanceof TieredItem || stack.getItem() instanceof ShearsItem
-                || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers()
-                        .stream().anyMatch(modifier -> modifier.attribute().equals(Attributes.ATTACK_DAMAGE)
-                                && modifier.slot().test(EquipmentSlot.MAINHAND));
+                || stack.getAttributeModifiers(EquipmentSlot.MAINHAND).containsKey(Attributes.ATTACK_DAMAGE);
     }
 
-    private static void absorbHit(ServerPlayer player, LivingEntity target, AbilityData ability) {
+    private static void absorbHit(ServerPlayer player, LivingEntity target, Ability ability) {
         boolean fifth = false;
-        if (ability.getRankModifierData(AbsorptionRingItem.FIFTH_STRIKE).isEnabled()) {
+        if (ability.hasPoints(35)) {
             var ring = stack(ability);
             var state = state(ring);
             int hits = (state.hits() + 1) % 5;
@@ -185,7 +181,7 @@ public final class AbsorptionRing {
             SEHelper.sendSEUpdatePacket(player);
         } else {
             var totem = TotemFinder.FindTotem(player);
-            ITotem.setSoulsamount(totem, ITotem.currentSouls(totem) + delta);
+            ITotem.setSoulsAmount(totem, ITotem.currentSouls(totem) + delta);
         }
         SEHelper.sendSoulChange(player, delta);
     }
@@ -208,11 +204,11 @@ public final class AbsorptionRing {
         return Math.max(0, SEHelper.getSoulAmountInt(player) - before);
     }
 
-    private static void reward(ServerPlayer player, AbilityData absorption, int souls, float health) {
+    private static void reward(ServerPlayer player, Ability absorption, int souls, float health) {
         ResearchRelicItem.awardExperience(absorption, 3);
-        var torment = absorption.getAbilitiesData().getAbilityData(AbsorptionRingItem.TORMENT);
+        var torment = absorption.other(AbsorptionRingItem.TORMENT);
         // Disabling Torment prevents release but preserves charging.
-        if (!torment.isUnlocked()) {
+        if (!torment.item().canUseAbility(torment.stack(), torment.id())) {
             return;
         }
 
@@ -240,7 +236,7 @@ public final class AbsorptionRing {
             return;
         }
         var torment = readyTorment(player);
-        if (torment == null || !torment.getRankModifierData(AbsorptionRingItem.SHOCKWAVE).isEnabled()) {
+        if (torment == null || !torment.hasPoints(35)) {
             return;
         }
 
@@ -268,7 +264,7 @@ public final class AbsorptionRing {
         event.setCanceled(true);
     }
 
-    private static AbilityData readyTorment(ServerPlayer player) {
+    private static Ability readyTorment(ServerPlayer player) {
         var torment = ReliquifiedGoety.ABSORPTION_RING.get()
                 .equippedAbility(player, "ring", AbsorptionRingItem.TORMENT).orElse(null);
         return torment != null && state(stack(torment)).charge() >= 1
@@ -290,13 +286,12 @@ public final class AbsorptionRing {
         target.knockback(strength, player.getX() - target.getX(), player.getZ() - target.getZ());
     }
 
-    private static void release(ServerPlayer player, AbilityData ability, LivingEntity center) {
-        ability.getAbilitiesData().getRelicData().getLevelingData()
-                .addExperience(AbsorptionRingItem.TORMENT, AbsorptionRingItem.RELEASE, 8);
+    private static void release(ServerPlayer player, Ability ability, LivingEntity center) {
+        ResearchRelicItem.awardExperience(ability, 8);
         player.displayClientMessage(Component.translatable("item.relicgoety.absorption_ring.charge",
                 (int) Math.floor(state(stack(ability)).charge() * 100)), true);
         var level = player.serverLevel();
-        level.playSound(null, center.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1, 0.8F);
+        level.playSound(null, center.blockPosition(), SoundEvents.SOUL_ESCAPE, SoundSource.PLAYERS, 1, 0.8F);
         level.sendParticles(ParticleTypes.SOUL, center.getX(), center.getY(0.5), center.getZ(), 15, 0.5, 0.3, 0.5, 0.04);
     }
 }

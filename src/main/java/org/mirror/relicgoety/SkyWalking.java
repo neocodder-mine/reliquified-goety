@@ -16,10 +16,10 @@ public final class SkyWalking {
         }
         var boots = ReliquifiedGoety.BOOTS_OF_SWIFTNESS.get();
         var ability = boots.equippedAbility(player, "feet", BootsOfSwiftnessItem.SKY_WALK).orElse(null);
-        if (ability == null && !player.hasData(ReliquifiedGoety.SKY_WALKING)) {
+        if (ability == null && !ReliquifiedGoety.SKY_WALKING.has(player)) {
             return;
         }
-        var state = player.getData(ReliquifiedGoety.SKY_WALKING);
+        var state = ReliquifiedGoety.SKY_WALKING.get(player);
         if (state.cooldown > 0) {
             state.cooldown--;
         }
@@ -59,17 +59,17 @@ public final class SkyWalking {
     }
 
     public static boolean active(LivingEntity entity) {
-        return entity instanceof Player && entity.hasData(ReliquifiedGoety.SKY_WALKING)
-                && entity.getData(ReliquifiedGoety.SKY_WALKING).remaining > 0;
+        return entity instanceof Player && ReliquifiedGoety.SKY_WALKING.has(entity)
+                && ReliquifiedGoety.SKY_WALKING.get(entity).remaining > 0;
     }
 
     public static boolean isSteppingOff(LivingEntity entity) {
-        return entity instanceof Player && entity.hasData(ReliquifiedGoety.SKY_WALKING)
-                && entity.getData(ReliquifiedGoety.SKY_WALKING).armed;
+        return entity instanceof Player && ReliquifiedGoety.SKY_WALKING.has(entity)
+                && ReliquifiedGoety.SKY_WALKING.get(entity).armed;
     }
 
     public static boolean slowFalling(LivingEntity entity) {
-        return entity instanceof Player && entity.hasData(ReliquifiedGoety.SKY_WALKING)
-                && entity.getData(ReliquifiedGoety.SKY_WALKING).descending;
+        return entity instanceof Player && ReliquifiedGoety.SKY_WALKING.has(entity)
+                && ReliquifiedGoety.SKY_WALKING.get(entity).descending;
     }
 }

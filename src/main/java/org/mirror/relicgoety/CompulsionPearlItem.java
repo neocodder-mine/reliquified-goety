@@ -1,12 +1,8 @@
 package org.mirror.relicgoety;
 
-import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
-import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
-import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
-import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingOption;
-import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingTemplate;
-import it.hurts.sskirillss.relics.api.relics.abilities.targeting.SelectorType;
-import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.StatData;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.AbilityData;
+
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -25,39 +21,42 @@ final class CompulsionPearlItem extends ResearchRelicItem {
     static final String STRENGTH = "strength";
 
     @Override
-    int maxRank() {
-        return 10;
-    }
-
-    @Override
-    AbilityStatTemplate createStatTemplate() {
+    StatData createStatTemplate() {
         return stat(TARGET_LIMIT, 3, 4, 15);
     }
 
     @Override
-    AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
-                .research(ResearchTemplate.builder()
-                        .star(0, 15, 7).star(1, 4, 19).star(2, 11, 27).star(3, 1, 27)
-                        .star(4, 21, 15).star(5, 10, 14).star(6, 16, 19)
-                        .link(0, 5).link(5, 6).link(6, 4).link(5, 1).link(1, 2).link(2, 3)
-                        .build())
+    AbilityData.AbilityDataBuilder primaryAbility() {
+        return super.primaryAbility()
                 .stat(stat(AREA_DURATION, 15, 20, 60))
-                .stat(stat(SINGLE_DURATION, 25, 30, 90))
-                .rankModifier(1, GRACE)
-                .rankModifier(5, PEACEFUL)
-                .rankModifier(10, STRENGTH)
-                .targeting(AbilityTargetingTemplate.builder(SelectorType.HARMFUL)
-                        .option(AbilityTargetingOption.HOSTILE_MOBS)
-                        .option(AbilityTargetingOption.NEUTRAL_MOBS)
-                        .option(AbilityTargetingOption.PEACEFUL_MOBS)
-                        .option(AbilityTargetingOption.OTHER_TEAM_PLAYERS)
-                        .build());
+                .stat(stat(SINGLE_DURATION, 25, 30, 90));
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, Player player, net.minecraft.world.InteractionHand hand) {
+        var stack = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown()) {
+            return net.minecraft.world.InteractionResultHolder.pass(stack);
+        }
+        if (!level.isClientSide) {
+            var tag = stack.getOrCreateTag();
+            int mask = tag.contains("relicgoety_targets") ? tag.getInt("relicgoety_targets") : 3;
+            mask = mask % 15 + 1;
+            tag.putInt("relicgoety_targets", mask);
+            var message = net.minecraft.network.chat.Component.empty();
+            for (int bit = 0; bit < 4; bit++) {
+                if ((mask & (1 << bit)) != 0) {
+                    message.append(net.minecraft.network.chat.Component.translatable("relicgoety.targets." + bit)).append(" ");
+                }
+            }
+            player.displayClientMessage(message, true);
+        }
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (context.getClickedFace() != Direction.UP || context.getPlayer() == null) {
+        if (context.isSecondaryUseActive() || context.getClickedFace() != Direction.UP || context.getPlayer() == null) {
             return InteractionResult.PASS;
         }
         if (context.getLevel().isClientSide) {

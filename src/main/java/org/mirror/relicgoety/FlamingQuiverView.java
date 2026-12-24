@@ -3,15 +3,18 @@ package org.mirror.relicgoety;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent.ClientTickEvent;
 
 @EventBusSubscriber(modid = ReliquifiedGoety.MOD_ID, value = Dist.CLIENT)
 final class FlamingQuiverView {
     @SubscribeEvent
-    static void showLowCharge(ClientTickEvent.Post event) {
+    static void showLowCharge(ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
+            return;
+        }
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         if (player == null || minecraft.isPaused() || !player.isAlive() || player.isSpectator() || player.tickCount % 4 != 0) {
@@ -22,8 +25,8 @@ final class FlamingQuiverView {
         if (ability == null) {
             return;
         }
-        var stack = ability.getAbilitiesData().getRelicData().getStack();
-        var charge = stack.getOrDefault(ReliquifiedGoety.QUIVER_CHARGE.get(), FlamingQuiver.ChargeState.EMPTY);
+        var stack = ability.stack();
+        var charge = ReliquifiedGoety.QUIVER_CHARGE.get(stack);
         long remaining = FlamingQuiver.shotsPerCharge(ability) - charge.shotsUsed();
         if (remaining < 1 || remaining > 5 || player.level().getGameTime() < charge.readyAt()) {
             return;

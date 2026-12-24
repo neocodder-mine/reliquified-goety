@@ -20,13 +20,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.client.entity.animation.json.AnimationHolder;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.AnimationChannel;
+import net.minecraft.client.animation.Keyframe;
 import org.joml.Vector3f;
 
 final class ScalkMaskModel extends HierarchicalModel<LivingEntity> {
-    private static final Map<String, AnimationHolder> ANIMATIONS = Map.of(
-            "idle", animation("idle"), "run", animation("run"), "jump", animation("jump"),
-            "fall", animation("fall"), "roar_cast", animation("roar_cast"));
+    private final Map<String, AnimationDefinition> animations = new LinkedHashMap<>();
     private static final float CHARGE_END = 6;
     static ScalkMaskModel instance;
 
@@ -45,15 +45,36 @@ final class ScalkMaskModel extends HierarchicalModel<LivingEntity> {
         this.root = new ModelPart(List.of(), Map.of(body.name, body.part));
     }
 
-    private static AnimationHolder animation(String name) {
-        return getAnimation(ResourceLocation.fromNamespaceAndPath(
-                ReliquifiedGoety.MOD_ID, "scalk_mask/" + name));
+    private static AnimationDefinition animation(ResourceManager resources, String name) throws IOException {
+        var path = ResourceLocation.fromNamespaceAndPath(ReliquifiedGoety.MOD_ID, "animations/entity/scalk_mask/" + name + ".json");
+        try (var reader = resources.getResourceOrThrow(path).openAsReader()) {
+            var data = JsonParser.parseReader(reader).getAsJsonObject();
+            var builder = AnimationDefinition.Builder.withLength(data.get("length").getAsFloat());
+            if (data.has("loop") && data.get("loop").getAsBoolean()) builder.looping();
+            for (var entry : data.getAsJsonArray("animations")) {
+                var channel = entry.getAsJsonObject();
+                var frames = new ArrayList<Keyframe>();
+                for (var element : channel.getAsJsonArray("keyframes")) {
+                    var frame = element.getAsJsonObject();
+                    var v = vector(frame.getAsJsonArray("target"));
+                    frames.add(new Keyframe(frame.get("timestamp").getAsFloat(),
+                            KeyframeAnimations.degreeVec(v.x, v.y, v.z), AnimationChannel.Interpolations.CATMULLROM));
+                }
+                builder.addAnimation(channel.get("bone").getAsString(),
+                        new AnimationChannel(AnimationChannel.Targets.ROTATION, frames.toArray(Keyframe[]::new)));
+            }
+            return builder.build();
+        }
     }
 
     static void reload(ResourceManager resources) {
         var path = ResourceLocation.fromNamespaceAndPath(ReliquifiedGoety.MOD_ID, "models/entity/scalk_mask.json");
         try (var reader = resources.getResourceOrThrow(path).openAsReader()) {
-            instance = new ScalkMaskModel(readBone(JsonParser.parseReader(reader).getAsJsonObject()));
+            var model = new ScalkMaskModel(readBone(JsonParser.parseReader(reader).getAsJsonObject()));
+            for (var name : List.of("idle", "run", "jump", "fall", "roar_cast")) {
+                model.animations.put(name, animation(resources, name));
+            }
+            instance = model;
         } catch (IOException | RuntimeException exception) {
             throw new IllegalStateException("Could not load Scalk Mask model", exception);
         }
@@ -103,11 +124,11 @@ final class ScalkMaskModel extends HierarchicalModel<LivingEntity> {
                           float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         float partialTick = age - entity.tickCount;
-        var cast = entity.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
+        var cast = ReliquifiedGoety.SCALK_MASK_CAST.peek(entity);
         if (cast != null) {
             double elapsed = Math.max(0, entity.level().getGameTime() + (double) partialTick - cast.startedAt());
             if (!cast.released() && cast.durationTicks() > 0) {
-                animateClip("roar_cast", CHARGE_END * Math.clamp(elapsed / cast.durationTicks(), 0, 1));
+                animateClip("roar_cast", CHARGE_END * net.minecraft.util.Mth.clamp(elapsed / cast.durationTicks(), 0, 1));
                 return;
             }
             if (cast.released() && elapsed < ScalkMaskCast.RELEASE_TICKS) {
@@ -132,7 +153,7 @@ final class ScalkMaskModel extends HierarchicalModel<LivingEntity> {
     }
 
     private void animateClip(String clip, double seconds) {
-        var animation = ANIMATIONS.get(clip).getOrNull();
+        var animation = animations.get(clip);
         if (animation != null) {
             KeyframeAnimations.animate(this, animation, (long) (seconds * 1000), 1, animationVector);
         }
@@ -152,10 +173,10 @@ final class ScalkMaskModel extends HierarchicalModel<LivingEntity> {
             }
             for (int i = 0; i < quad.vertices.size(); i++) {
                 var vertex = quad.vertices.get(i);
-                vertices.addVertex(transform, vertex.x, vertex.y, vertex.z)
-                        .setColor(-1).setUv(vertex.u, vertex.v)
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                        .setNormal(transform, quad.normal.x, quad.normal.y, quad.normal.z);
+                vertices.vertex(transform.pose(), vertex.x, vertex.y, vertex.z)
+                        .color(255, 255, 255, 255).uv(vertex.u, vertex.v)
+                        .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+                        .normal(transform.normal(), quad.normal.x, quad.normal.y, quad.normal.z).endVertex();
             }
         }
         for (var child : bone.children) {

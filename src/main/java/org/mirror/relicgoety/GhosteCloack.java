@@ -3,7 +3,7 @@ package org.mirror.relicgoety;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import top.theillusivec4.curios.api.event.CurioChangeEvent;
 
 final class GhosteCloack {
@@ -11,8 +11,8 @@ final class GhosteCloack {
 
     private GhosteCloack() {}
 
-    static void onDamage(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0
+    static void onDamage(LivingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() <= 0
                 || event.getSource().getEntity() == null || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
@@ -21,15 +21,15 @@ final class GhosteCloack {
             return;
         }
 
-        long interval = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GhosteCloackItem.HIT_INTERVAL)), 5, 15);
-        int hits = player.getData(ReliquifiedGoety.CLOAK_HITS) + 1;
+        long interval = net.minecraft.util.Mth.clamp((int) Math.round(ResearchRelicItem.statValue(ability, GhosteCloackItem.HIT_INTERVAL)), 5, 15);
+        int hits = ReliquifiedGoety.CLOAK_HITS.get(player) + 1;
         if (hits < interval) {
-            player.setData(ReliquifiedGoety.CLOAK_HITS, hits);
+            ReliquifiedGoety.CLOAK_HITS.set(player, hits);
             return;
         }
-        player.removeData(ReliquifiedGoety.CLOAK_HITS);
-        float reduction = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GhosteCloackItem.REDUCTION)), 10, 50);
-        event.setNewDamage(event.getNewDamage() * (1 - reduction / 100));
+        ReliquifiedGoety.CLOAK_HITS.remove(player);
+        float reduction = net.minecraft.util.Mth.clamp((int) Math.round(ResearchRelicItem.statValue(ability, GhosteCloackItem.REDUCTION)), 10, 50);
+        event.setAmount(event.getAmount() * (1 - reduction / 100));
         ResearchRelicItem.awardExperience(ability, 16);
         player.serverLevel().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1,
                 player.getZ(), 12, 0.35, 0.5, 0.35, 0.02);
@@ -39,7 +39,7 @@ final class GhosteCloack {
         var cloak = ReliquifiedGoety.GHOSTE_CLOACK.get();
         if (event.getEntity() instanceof ServerPlayer player && BACK.equals(event.getIdentifier())
                 && event.getFrom().is(cloak) && !event.getTo().is(cloak)) {
-            player.removeData(ReliquifiedGoety.CLOAK_HITS);
+            ReliquifiedGoety.CLOAK_HITS.remove(player);
         }
     }
 }

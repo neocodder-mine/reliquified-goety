@@ -2,12 +2,12 @@ package org.mirror.relicgoety;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent.ClientTickEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = ReliquifiedGoety.MOD_ID, value = Dist.CLIENT)
 final class ScalkMaskView {
@@ -16,8 +16,30 @@ final class ScalkMaskView {
 
     private ScalkMaskView() {}
 
+    static void animate(ScalkMaskInput.Animation animation) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        var entity = level.getEntity(animation.playerId());
+        if (entity == null) return;
+        if (animation.cast().equals(ScalkMaskCast.EMPTY)) {
+            ReliquifiedGoety.SCALK_MASK_CAST.remove(entity);
+        } else {
+            ReliquifiedGoety.SCALK_MASK_CAST.set(entity, animation.cast());
+        }
+    }
+
+    private static boolean canCharge(LocalPlayer player) {
+        var item = player.getMainHandItem().getItem();
+        if (item instanceof CompulsionPearlItem || item instanceof ResonanceBeadsItem
+                || item instanceof GhosteCloackItem || item instanceof AbsorptionRingItem) return false;
+        return ReliquifiedGoety.SCALK_MASK.get().equippedAbility(player, "head").isPresent();
+    }
+
     @SubscribeEvent
-    static void onTick(ClientTickEvent.Post event) {
+    static void onTick(ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
+            return;
+        }
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         if (player != lastPlayer) {
@@ -29,9 +51,9 @@ final class ScalkMaskView {
         }
         boolean active = minecraft.screen == null && !minecraft.isPaused() && player.isAlive()
                 && !player.isSpectator() && minecraft.options.keyShift.isDown() && minecraft.options.keyUse.isDown()
-                && ReliquifiedGoety.SCALK_MASK.get().equippedAbility(player, "head").isPresent();
+                && canCharge(player);
         if (active != held || active && player.tickCount % 10 == 0) {
-            PacketDistributor.sendToServer(new ScalkMaskInput(active));
+            ScalkMaskInput.CHANNEL.sendToServer(new ScalkMaskInput(active));
             held = active;
         }
     }
@@ -41,7 +63,7 @@ final class ScalkMaskView {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         if (event.isUseItem() && player != null && minecraft.screen == null && minecraft.options.keyShift.isDown()
-                && ReliquifiedGoety.SCALK_MASK.get().equippedAbility(player, "head").isPresent()) {
+                && canCharge(player)) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }

@@ -5,7 +5,7 @@
   },
   "overrides": [
     {
-      "predicate": { "relics:flawless": 1 },
+      "predicate": { "relicgoety:flawless": 1 },
       "model": "relicgoety:item/corrupted_seeds_flawless"
     }
   ]

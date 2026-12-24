@@ -56,9 +56,9 @@ abstract class LivingEntityMixin {
     }
 
     @Redirect(method = {"travel", "aiStep"}, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z",
+            target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z",
             ordinal = 0), require = 2)
-    private boolean relicgoety$hasSlowFalling(LivingEntity entity, Holder<MobEffect> effect) {
+    private boolean relicgoety$hasSlowFalling(LivingEntity entity, MobEffect effect) {
         return entity.hasEffect(effect) || (effect.equals(MobEffects.SLOW_FALLING) && SkyWalking.slowFalling(entity));
     }
 }

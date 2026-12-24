@@ -24,7 +24,7 @@ abstract class ItemInHandRendererMixin {
     }
 
     @ModifyArg(method = "renderHandsWithItems",
-            at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;renderSpecificFirstPersonHand(Lnet/minecraft/world/InteractionHand;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IFFFFLnet/minecraft/world/item/ItemStack;)Z"),
+            at = @At(value = "INVOKE", remap = false, target = "Lnet/minecraftforge/client/ForgeHooksClient;renderSpecificFirstPersonHand(Lnet/minecraft/world/InteractionHand;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IFFFFLnet/minecraft/world/item/ItemStack;)Z"),
             index = 2)
     private MultiBufferSource relicgoety$renderCustomGhostHand(MultiBufferSource buffers) {
         var player = Minecraft.getInstance().player;

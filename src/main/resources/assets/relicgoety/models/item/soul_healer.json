@@ -5,7 +5,9 @@
   },
   "overrides": [
     {
-      "predicate": { "relics:flawless": 1 },
+      "predicate": {
+        "relicgoety:flawless": 1
+      },
       "model": "relicgoety:item/soul_healer_flawless"
     }
   ]

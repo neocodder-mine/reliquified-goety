@@ -1,7 +1,7 @@
 package org.mirror.relicgoety;
 
 import com.Polarice3.Goety.utils.SEHelper;
-import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
+import org.mirror.relicgoety.ResearchRelicItem.Ability;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -15,14 +15,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 
 final class ScalkMask {
     private ScalkMask() {}
 
     static void setInput(ServerPlayer player, boolean held) {
         if (!held) {
-            var state = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_STATE);
+            var state = ReliquifiedGoety.SCALK_MASK_STATE.peek(player);
             if (state != null) {
                 state.heldUntil = 0;
                 state.charge = null;
@@ -33,22 +33,25 @@ final class ScalkMask {
         }
         if (player.isAlive() && !player.isSpectator()
                 && ReliquifiedGoety.SCALK_MASK.get().equippedAbility(player, "head").isPresent()) {
-            player.getData(ReliquifiedGoety.SCALK_MASK_STATE).heldUntil = player.serverLevel().getGameTime() + 30;
+            ReliquifiedGoety.SCALK_MASK_STATE.get(player).heldUntil = player.serverLevel().getGameTime() + 30;
         }
     }
 
-    static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+    static void onTick(PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
-        var state = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_STATE);
+        if (!(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        var state = ReliquifiedGoety.SCALK_MASK_STATE.peek(player);
         if (state == null) {
             return;
         }
         long now = player.serverLevel().getGameTime();
-        var animation = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
+        var animation = ReliquifiedGoety.SCALK_MASK_CAST.peek(player);
         if (animation != null && animation.released() && now - animation.startedAt() >= ScalkMaskCast.RELEASE_TICKS) {
-            player.removeData(ReliquifiedGoety.SCALK_MASK_CAST);
+            ScalkMaskInput.sync(player, ScalkMaskCast.EMPTY);
         }
         if (state.heldUntil <= now || !player.isShiftKeyDown() || !player.isAlive() || player.isSpectator()) {
             state.charge = null;
@@ -66,7 +69,7 @@ final class ScalkMask {
         if (state.needsRelease) {
             return;
         }
-        var stack = ability.getAbilitiesData().getRelicData().getStack();
+        var stack = ability.stack();
         if (state.charge == null) {
             int cost = stat(ability, ScalkMaskItem.SOUL_COST, 16, 32);
             if (!SEHelper.getSoulsAmount(player, cost)) {
@@ -78,8 +81,8 @@ final class ScalkMask {
             state.charge = new Charge(stack, now + preparation,
                     stat(ability, ScalkMaskItem.DAMAGE, 4, 10), stat(ability, ScalkMaskItem.RANGE, 8, 15),
                     cost, stat(ability, ScalkMaskItem.COOLDOWN, 2, 6) * 20,
-                    ability.getRankModifierData(ScalkMaskItem.FOURFOLD).isEnabled());
-            player.setData(ReliquifiedGoety.SCALK_MASK_CAST, new ScalkMaskCast(now, preparation, false));
+                    ability.hasPoints(35));
+            ScalkMaskInput.sync(player, new ScalkMaskCast(now, preparation, false));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE,
                     SoundSource.PLAYERS, 1, 1);
         }
@@ -107,7 +110,7 @@ final class ScalkMask {
         }
 
         SEHelper.decreaseSoulsNoDiscount(player, charge.cost);
-        player.setData(ReliquifiedGoety.SCALK_MASK_CAST, new ScalkMaskCast(now, 0, true));
+        ScalkMaskInput.sync(player, new ScalkMaskCast(now, 0, true));
         player.getCooldowns().addCooldown(mask, charge.cooldown);
         var forward = player.getLookAngle();
         Vec3[] directions = charge.fourfold
@@ -127,14 +130,14 @@ final class ScalkMask {
     }
 
     private static void stopCastAnimation(ServerPlayer player) {
-        var cast = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
+        var cast = ReliquifiedGoety.SCALK_MASK_CAST.peek(player);
         if (cast != null && !cast.released()) {
-            player.removeData(ReliquifiedGoety.SCALK_MASK_CAST);
+            ScalkMaskInput.sync(player, ScalkMaskCast.EMPTY);
         }
     }
 
-    private static int stat(AbilityData ability, String name, int min, int max) {
-        return Math.clamp(Math.round(ResearchRelicItem.statValue(ability, name)), min, max);
+    private static int stat(Ability ability, String name, int min, int max) {
+        return net.minecraft.util.Mth.clamp((int) Math.round(ResearchRelicItem.statValue(ability, name)), min, max);
     }
 
     private static void strike(ServerPlayer player, Vec3 direction, Charge charge, Set<UUID> hit) {

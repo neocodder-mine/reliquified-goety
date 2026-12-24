@@ -1,9 +1,8 @@
 package org.mirror.relicgoety;
 
-import it.hurts.sskirillss.relics.api.relics.abilities.AbilitiesTemplate;
-import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
-import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
-import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.StatData;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.AbilityData;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.AbilitiesData;
 
 final class GhosteCloackItem extends ResearchRelicItem {
     static final String REDUCTION = "reduction";
@@ -13,41 +12,31 @@ final class GhosteCloackItem extends ResearchRelicItem {
     static final String ARMOR_MENDING = "armor_mending";
 
     @Override
-    int maxRank() {
-        return 10;
+    int primaryLimit() {
+        return 20;
     }
 
     @Override
-    AbilityStatTemplate createStatTemplate() {
+    StatData createStatTemplate() {
         return stat(REDUCTION, 10, 15, 50);
     }
 
     @Override
-    AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
+    AbilityData.AbilityDataBuilder primaryAbility() {
         return super.primaryAbility().stat(stat(HIT_INTERVAL, 15, 12, 5));
     }
 
     @Override
-    AbilitiesTemplate.AbilitiesTemplateBuilder abilities() {
-        return super.abilities().ability(upgradeableAbility(BREATH)
-                .research(ResearchTemplate.builder()
-                        .star(0, 5, 9).star(1, 10, 9).star(2, 7, 15).star(3, 16, 27)
-                        .link(3, 2).link(2, 1).link(2, 0)
-                        .build())
+    AbilitiesData.AbilitiesDataBuilder abilities() {
+        return super.abilities().ability(upgradeableAbility(BREATH, 25)
                 .requiredLevel(5)
-                .stat(stat("duration", 3, 4, 20))
+                .stat(stat("duration", 3, 4, 20, 25))
                 .build())
-                .ability(upgradeableAbility(SOUL_MENDING)
-                        .research(ResearchTemplate.builder()
-                                .star(0, 2, 19).star(1, 8, 13).star(2, 12, 22).star(3, 19, 14).star(4, 17, 20)
-                                .link(2, 4).link(3, 4).link(1, 0).link(1, 4)
-                                .build())
-                        .levelWeight(0)
-                        .rankModifier(10, ARMOR_MENDING)
+                .ability(upgradeableAbility(SOUL_MENDING, 25)
                         .requiredLevel(5)
-                        .stat(stat("durability", 15, 20, 50))
-                        .stat(stat("cooldown", 120, 110, 90))
-                        .stat(stat("hunger", 90, 80, 45))
+                        .stat(stat("durability", 15, 20, 50, 25))
+                        .stat(stat("cooldown", 120, 110, 90, 25))
+                        .stat(stat("hunger", 90, 80, 45, 25))
                         .build());
     }
 }

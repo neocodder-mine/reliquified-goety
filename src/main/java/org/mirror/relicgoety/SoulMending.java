@@ -11,7 +11,6 @@ import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
@@ -23,24 +22,24 @@ public final class SoulMending {
     public static boolean repair(ServerPlayer player, ItemStack stack) {
         var item = stack.getItem();
         if (stack.getCount() != 1 || !(item instanceof DiggerItem || item instanceof SwordItem
-                || item instanceof ProjectileWeaponItem || item instanceof TridentItem || item instanceof MaceItem
+                || item instanceof ProjectileWeaponItem || item instanceof TridentItem
                 || item instanceof ShearsItem || item instanceof FishingRodItem || item instanceof ArmorItem)) {
             return false;
         }
         long now = player.serverLevel().getServer().overworld().getGameTime();
-        if (now < player.getData(ReliquifiedGoety.SOUL_MENDING_READY_AT)) {
+        if (now < ReliquifiedGoety.SOUL_MENDING_READY_AT.get(player)) {
             return false;
         }
         var ability = ReliquifiedGoety.GHOSTE_CLOACK.get()
                 .equippedAbility(player, "back", GhosteCloackItem.SOUL_MENDING).orElse(null);
         if (ability == null || (item instanceof ArmorItem
-                && !ability.getRankModifierData(GhosteCloackItem.ARMOR_MENDING).isEnabled())) {
+                && !ability.hasPoints(25))) {
             return false;
         }
 
-        int durability = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, "durability")), 1, stack.getMaxDamage());
+        int durability = net.minecraft.util.Mth.clamp((int) Math.round(ResearchRelicItem.statValue(ability, "durability")), 1, stack.getMaxDamage());
         long cooldown = Math.max(90, Math.round(ResearchRelicItem.statValue(ability, "cooldown")));
-        player.setData(ReliquifiedGoety.SOUL_MENDING_READY_AT, now + cooldown * 20);
+        ReliquifiedGoety.SOUL_MENDING_READY_AT.set(player, now + cooldown * 20);
         if (SEHelper.getSoulsAmount(player, durability)) {
             SEHelper.decreaseSoulsNoDiscount(player, durability);
         } else {

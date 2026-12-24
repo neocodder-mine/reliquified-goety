@@ -1,9 +1,8 @@
 package org.mirror.relicgoety;
 
-import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
-import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
-import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
-import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.StatData;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.AbilityData;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -20,26 +19,16 @@ final class UnderwaterWhipItem extends ResearchRelicItem {
     static final String RETURN_WAVE = "return_wave";
 
     @Override
-    public RelicTemplate constructDefaultRelicTemplate() {
-        return super.constructDefaultRelicTemplate().toBuilder()
-                .activeContainers(RelicsRelicContainers.HANDS.get())
-                .build();
-    }
-
-    @Override
-    AbilityStatTemplate createStatTemplate() {
+    StatData createStatTemplate() {
         return stat(DAMAGE, 4, 4, 8);
     }
 
     @Override
-    AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
+    AbilityData.AbilityDataBuilder primaryAbility() {
+        return super.primaryAbility()
                 .stat(stat(RANGE, 4, 4, 8))
-                .stat(stat(COOLDOWN, 30, 30, 20).toBuilder()
-                        .formatValue(value -> Math.round(value) / 20.0).build())
-                .rankModifier(1, CURRENT)
-                .rankModifier(3, SLOWING)
-                .rankModifier(5, RETURN_WAVE);
+                .stat(statBuilder(COOLDOWN, 30, 30, 20, 35)
+                        .formatValue(value -> Math.round(value) / 20.0).build());
     }
 
     @Override
@@ -53,22 +42,22 @@ final class UnderwaterWhipItem extends ResearchRelicItem {
             return InteractionResultHolder.success(stack);
         }
         var ability = ability(player, stack);
-        if (!ability.canPlayerUse(player)) {
+        if (!ability.available()) {
             return InteractionResultHolder.fail(stack);
         }
         boolean submerged = player.isUnderWater();
-        float damage = Math.clamp(Math.round(statValue(ability, DAMAGE)), 4, 8);
-        float range = Math.clamp(Math.round(statValue(ability, RANGE)), 4, 8);
-        if (submerged && ability.getRankModifierData(CURRENT).isEnabled()) {
+        float damage = net.minecraft.util.Mth.clamp(Math.round(statValue(ability, DAMAGE)), 4, 8);
+        float range = net.minecraft.util.Mth.clamp(Math.round(statValue(ability, RANGE)), 4, 8);
+        if (submerged && ability.hasPoints(7)) {
             range += 2;
         }
         var strike = new UnderwaterWhip.Strike(stack, damage, range,
-                submerged && ability.getRankModifierData(SLOWING).isEnabled(),
-                submerged && ability.getRankModifierData(RETURN_WAVE).isEnabled());
+                submerged && ability.hasPoints(21),
+                submerged && ability.hasPoints(35));
         if (!UnderwaterWhip.spawn(server, hand, strike)) {
             return InteractionResultHolder.fail(stack);
         }
-        int cooldown = (int) Math.clamp(Math.round(statValue(ability, COOLDOWN)), 20, 30);
+        int cooldown = (int) net.minecraft.util.Mth.clamp(Math.round(statValue(ability, COOLDOWN)), 20, 30);
         player.getCooldowns().addCooldown(this, cooldown);
         return InteractionResultHolder.consume(stack);
     }

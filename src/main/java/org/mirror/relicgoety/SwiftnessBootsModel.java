@@ -35,10 +35,10 @@ final class SwiftnessBootsModel {
                 // The left boot mirrors X, so the two sides need opposite winding.
                 var vertex = quad.vertices()[left ? i : 3 - i];
                 var pos = vertex.position();
-                buffer.addVertex(transform, pos.x(), pos.y(), pos.z())
-                        .setColor(-1).setUv(vertex.u(), vertex.v())
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                        .setNormal(transform, normal.x(), normal.y(), normal.z());
+                buffer.vertex(transform.pose(), pos.x(), pos.y(), pos.z())
+                        .color(255, 255, 255, 255).uv(vertex.u(), vertex.v())
+                        .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+                        .normal(transform.normal(), normal.x(), normal.y(), normal.z()).endVertex();
             }
         }
     }

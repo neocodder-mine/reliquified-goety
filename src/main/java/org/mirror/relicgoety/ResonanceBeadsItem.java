@@ -1,17 +1,14 @@
 package org.mirror.relicgoety;
 
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.StatData;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.AbilityData;
+import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootData;
+
 import com.Polarice3.Goety.api.magic.IChargingSpell;
 import com.Polarice3.Goety.api.magic.ISpell;
 import com.Polarice3.Goety.api.magic.SpellType;
 import com.Polarice3.Goety.common.items.magic.DarkWand;
-import it.hurts.sskirillss.relics.api.events.relic.abilities.ability.AbilityModeSwitchEvent;
-import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
-import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
-import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
-import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
-import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
-import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
-import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
+import org.mirror.relicgoety.ResearchRelicItem.Ability;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -27,10 +24,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 
 public final class ResonanceBeadsItem extends ResearchRelicItem {
     private static final String WINDOW = "window";
@@ -42,45 +39,42 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
     private static final ThreadLocal<Cast> CURRENT_CAST = new ThreadLocal<>();
 
     @Override
-    public RelicTemplate constructDefaultRelicTemplate() {
-        return super.constructDefaultRelicTemplate().toBuilder()
-                .loot(LootTemplate.builder()
-                        .entry(LootEntry.builder()
-                                .dimension(".*")
-                                .biome(".*")
-                                .table("goety:chests/.*")
-                                .weight(250)
-                                .build())
-                        .build())
-                .build();
+    LootData loot() {
+        return LootData.builder().entry("goety:chests/.*", 0.15F).build();
     }
 
     @Override
-    AbilityStatTemplate createStatTemplate() {
+    StatData createStatTemplate() {
         return stat(WINDOW, 6, 7, 10);
     }
 
     @Override
-    AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
-                .stat(stat(GUARD, 2, 3, 6))
-                .modes(GUARD, QUICKEN)
-                .rankModifier(5, QUICKEN);
+    AbilityData.AbilityDataBuilder primaryAbility() {
+        return super.primaryAbility()
+                .stat(stat(GUARD, 2, 3, 6));
     }
 
-    static void onModeSwitch(AbilityModeSwitchEvent event) {
-        if (QUICKEN.equals(event.getToMode()) && event.getBearer() instanceof Player player
-                && event.getStack().getItem() instanceof ResonanceBeadsItem beads
-                && !beads.ability(player, event.getStack()).getRankModifierData(QUICKEN).isUnlocked()) {
-            event.setCanceled(true);
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, Player player, InteractionHand hand) {
+        var stack = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown() || !ability(player, stack).hasPoints(35)) {
+            return net.minecraft.world.InteractionResultHolder.pass(stack);
         }
+        if (!level.isClientSide) {
+            var tag = stack.getOrCreateTag();
+            boolean quicken = !tag.getBoolean(QUICKEN);
+            tag.putBoolean(QUICKEN, quicken);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "relics.description.resonance_beads.ability.attunement.mode." + (quicken ? QUICKEN : GUARD)), true);
+        }
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
-    private static AbilityData heldAbility(ServerPlayer player) {
+    private static Ability heldAbility(ServerPlayer player) {
         ItemStack stack = player.getOffhandItem();
         if (stack.getItem() instanceof ResonanceBeadsItem beads) {
             var ability = beads.ability(player, stack);
-            if (ability.canPlayerUse(player)) {
+            if (ability.available()) {
                 return ability;
             }
         }
@@ -94,7 +88,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
             return;
         }
 
-        var state = player.getData(ReliquifiedGoety.RESONANCE);
+        var state = ReliquifiedGoety.RESONANCE.get(player);
         Cast cast = state.channel;
         var school = spell.getSpellType();
         var beads = player.getOffhandItem();
@@ -121,17 +115,17 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         var cast = CURRENT_CAST.get();
         if (cast != null && !event.loadedFromDisk() && event.getLevel() == cast.player.level()
                 && !(event.getEntity() instanceof LivingEntity)) {
-            event.getEntity().setData(ReliquifiedGoety.RESONANCE_CAST, cast);
+            ReliquifiedGoety.RESONANCE_CAST.set(event.getEntity(), cast);
         }
     }
 
-    static void onSpellDamage(LivingDamageEvent.Post event) {
-        if (event.getNewDamage() <= 0 || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
+    static void onSpellDamage(LivingDamageEvent event) {
+        if (event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
         Entity direct = event.getSource().getDirectEntity();
         var cast = direct == null || direct == player ? CURRENT_CAST.get()
-                : direct.getExistingDataOrNull(ReliquifiedGoety.RESONANCE_CAST);
+                : ReliquifiedGoety.RESONANCE_CAST.peek(direct);
         var target = event.getEntity();
         long now = player.serverLevel().getGameTime();
         if (cast == null || cast.player != player || cast.beads != player.getOffhandItem()
@@ -140,7 +134,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
             return;
         }
 
-        var state = player.getData(ReliquifiedGoety.RESONANCE);
+        var state = ReliquifiedGoety.RESONANCE.get(player);
         var ability = heldAbility(player);
         if (ability == null || player.getCooldowns().isOnCooldown(ReliquifiedGoety.RESONANCE_BEADS.get())) {
             return;
@@ -150,7 +144,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         var mark = state.marks.get(id);
         if (mark == null || mark.expires <= now || mark.beads != cast.beads) {
             if (target.isAlive()) {
-                long window = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, WINDOW)), 6, 10);
+                long window = net.minecraft.util.Mth.clamp((int) Math.round(ResearchRelicItem.statValue(ability, WINDOW)), 6, 10);
                 state.marks.put(id, new Mark(cast.school, cast.beads, now + window * 20));
                 showMark(player, target);
             }
@@ -162,35 +156,35 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
 
         state.marks.clear();
         player.getCooldowns().addCooldown(ReliquifiedGoety.RESONANCE_BEADS.get(), COOLDOWN);
-        boolean quicken = QUICKEN.equals(ability.getMode())
-                && ability.getRankModifierData(QUICKEN).isUnlocked();
-        float guard = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GUARD)), 2, 6);
+        boolean quicken = ability.stack().getOrCreateTag().getBoolean(QUICKEN)
+                && ability.hasPoints(35);
+        float guard = net.minecraft.util.Mth.clamp((int) Math.round(ResearchRelicItem.statValue(ability, GUARD)), 2, 6);
         state.reward = new Reward(cast.beads, quicken, guard, now + (quicken ? COOLDOWN : GUARD_DURATION));
         awardExperience(ability, 12);
         player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.75F, 1.3F);
         showReward(player, quicken);
     }
 
-    static void onIncomingDamage(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0
+    static void onIncomingDamage(LivingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() <= 0
                 || event.getSource().getEntity() == null || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
-        var state = player.getExistingDataOrNull(ReliquifiedGoety.RESONANCE);
+        var state = ReliquifiedGoety.RESONANCE.peek(player);
         var reward = state == null ? null : state.reward;
         if (reward != null && !reward.quicken && reward.beads == player.getOffhandItem()
                 && reward.expires > player.serverLevel().getGameTime() && heldAbility(player) != null) {
-            event.setNewDamage(event.getNewDamage() - Math.min(event.getNewDamage() * 0.5F, reward.guard));
+            event.setAmount(event.getAmount() - Math.min(event.getAmount() * 0.5F, reward.guard));
             state.reward = null;
         }
     }
 
     static void onUseStart(LivingEntityUseItemEvent.Start event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getItem() != player.getMainHandItem()
                 || !(event.getItem().getItem() instanceof DarkWand wand)) {
             return;
         }
-        var state = player.getExistingDataOrNull(ReliquifiedGoety.RESONANCE);
+        var state = ReliquifiedGoety.RESONANCE.peek(player);
         if (state == null) {
             return;
         }
@@ -210,7 +204,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
 
     public static int useDuration(LivingEntity caster, ItemStack wand, int duration) {
         if (caster instanceof ServerPlayer player) {
-            var state = player.getExistingDataOrNull(ReliquifiedGoety.RESONANCE);
+            var state = ReliquifiedGoety.RESONANCE.peek(player);
             if (state != null && state.acceleratedWand == wand) {
                 return state.acceleratedDuration;
             }
@@ -218,11 +212,14 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         return duration;
     }
 
-    static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+    static void onTick(PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
-        var state = player.getExistingDataOrNull(ReliquifiedGoety.RESONANCE);
+        if (!(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        var state = ReliquifiedGoety.RESONANCE.peek(player);
         if (state == null) {
             return;
         }
@@ -262,7 +259,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
     private static void showReward(ServerPlayer player, boolean quicken) {
         var particle = quicken ? ParticleTypes.ENCHANT : ParticleTypes.SOUL_FIRE_FLAME;
         for (int point = 0; point < 6; point++) {
-            double angle = point * Math.TAU / 6 + player.tickCount * 0.12;
+            double angle = point * (Math.PI * 2) / 6 + player.tickCount * 0.12;
             player.serverLevel().sendParticles(player, particle, false, player.getX() + Math.cos(angle) * 0.65,
                     player.getY() + 0.8, player.getZ() + Math.sin(angle) * 0.65, 1, 0, 0, 0, 0);
         }

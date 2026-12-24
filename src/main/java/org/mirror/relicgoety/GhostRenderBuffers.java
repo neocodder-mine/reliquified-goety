@@ -15,13 +15,13 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
-import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
+import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
 import org.mirror.relicgoety.mixin.client.RenderTextureAccess;
 import org.mirror.relicgoety.mixin.client.RenderTypeAccess;
 import org.mirror.relicgoety.mixin.client.RenderTypeStateAccess;
 
-public final class GhostRenderBuffers {
+public final class GhostRenderBuffers extends RenderStateShard {
     private static final Set<RenderType> GLINT = Set.of(RenderType.armorEntityGlint(),
             RenderType.glint(), RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect());
     private static final VertexConsumer DISCARD = VertexMultiConsumer.create(new VertexConsumer[0]);
@@ -32,13 +32,13 @@ public final class GhostRenderBuffers {
                     VertexFormat.Mode.QUADS, 1536, true, true, RenderType.CompositeState.builder()
                             .setShaderState(new RenderStateShard.ShaderStateShard(() -> ghostSkinShader))
                             .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
-                            .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                            .setCullState(RenderStateShard.NO_CULL)
-                            .setLightmapState(RenderStateShard.LIGHTMAP)
-                            .setOverlayState(RenderStateShard.OVERLAY)
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .setLightmapState(LIGHTMAP)
+                            .setOverlayState(OVERLAY)
                             .createCompositeState(outline)));
 
-    private GhostRenderBuffers() {}
+    private GhostRenderBuffers() { super("relicgoety_ghost", () -> {}, () -> {}); }
 
     static void registerShader(RegisterShadersEvent event) throws IOException {
         var id = ResourceLocation.fromNamespaceAndPath(ReliquifiedGoety.MOD_ID, "ghost_skin");
@@ -50,7 +50,7 @@ public final class GhostRenderBuffers {
         if (!GhostForm.active(player)) {
             return buffers;
         }
-        var skin = player instanceof AbstractClientPlayer client ? client.getSkin().texture() : null;
+        var skin = player instanceof AbstractClientPlayer client ? client.getSkinTextureLocation() : null;
         return type -> {
             // Glint vertices have no alpha channel and would remain opaque.
             if (GLINT.contains(type)) {
@@ -73,8 +73,8 @@ public final class GhostRenderBuffers {
                     ? GHOST_SKIN.apply(texture, outline) : RenderType.entityTranslucent(texture, outline);
             return new VertexConsumerWrapper(buffers.getBuffer(translucent)) {
                 @Override
-                public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-                    return super.setColor(red, green, blue, (alpha + 1) / 2);
+                public VertexConsumer color(int red, int green, int blue, int alpha) {
+                    return super.color(red, green, blue, (alpha + 1) / 2);
                 }
             };
         };

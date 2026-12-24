@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "relicgoety:item/protective_belt"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "relicgoety:flawless": 1
+      },
+      "model": "relicgoety:item/protective_belt_flawless"
+    }
+  ]
 }

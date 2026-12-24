@@ -16,5 +16,13 @@
         -7
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "relicgoety:flawless": 1
+      },
+      "model": "relicgoety:item/scalk_mask_flawless"
+    }
+  ]
 }

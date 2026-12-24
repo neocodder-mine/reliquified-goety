@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "relicgoety:item/resonance_beads"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "relicgoety:flawless": 1
+      },
+      "model": "relicgoety:item/resonance_beads_flawless"
+    }
+  ]
 }

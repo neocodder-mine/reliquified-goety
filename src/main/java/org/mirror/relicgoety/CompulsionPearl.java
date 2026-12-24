@@ -5,10 +5,7 @@ import com.Polarice3.Goety.init.ModTags;
 import com.Polarice3.Goety.utils.SEHelper;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingOption;
-import it.hurts.sskirillss.relics.api.relics.abilities.targeting.SelectorType;
-import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
-import it.hurts.sskirillss.relics.utils.TargetingUtils;
+import org.mirror.relicgoety.ResearchRelicItem.Ability;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -36,12 +33,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.minecraftforge.common.Tags;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent;
 
 final class CompulsionPearl {
     private static final double CAST_RADIUS = 8;
@@ -52,8 +49,8 @@ final class CompulsionPearl {
     private static final int NEUTRAL = 2;
     private static final int PEACEFUL = 4;
     private static final int PLAYERS = 8;
-    private static final ResourceLocation STRENGTH_ID =
-            ResourceLocation.fromNamespaceAndPath(ReliquifiedGoety.MOD_ID, "compulsion_strength");
+    private static final java.util.UUID STRENGTH_ID = java.util.UUID.nameUUIDFromBytes(
+            "relicgoety:compulsion_strength".getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
     record Control(UUID caster, long endsAt, long safeUntil, int targets, boolean strength) {
         static final Control EMPTY = new Control(new UUID(0, 0), 0, 0, 0, false);
@@ -71,18 +68,18 @@ final class CompulsionPearl {
     static boolean cast(ServerPlayer player, ItemStack stack, Vec3 origin, Mob single) {
         var level = player.serverLevel();
         long now = now(level);
-        long readyAt = player.getExistingData(ReliquifiedGoety.COMPULSION_READY_AT).orElse(0L);
+        long readyAt = ReliquifiedGoety.COMPULSION_READY_AT.get(player);
         if (!player.isAlive() || player.isSpectator() || readyAt > now) {
             return false;
         }
 
         var pearl = ReliquifiedGoety.COMPULSION_PEARL.get();
         var ability = pearl.ability(player, stack);
-        if (!ability.canPlayerUse(player)) {
+        if (!ability.available()) {
             return false;
         }
 
-        boolean peaceful = ability.getRankModifierData(CompulsionPearlItem.PEACEFUL).isEnabled();
+        boolean peaceful = ability.hasPoints(21);
         List<Mob> targets;
         if (single != null) {
             if (!canConvert(single, player, peaceful, now)) {
@@ -92,7 +89,7 @@ final class CompulsionPearl {
         } else {
             var nearby = level.getEntitiesOfClass(Mob.class, new AABB(origin, origin).inflate(CAST_RADIUS),
                     mob -> mob.distanceToSqr(origin) <= CAST_RADIUS * CAST_RADIUS && canConvert(mob, player, peaceful, now));
-            int limit = Math.clamp(stat(ability, CompulsionPearlItem.TARGET_LIMIT), 3, 15);
+            int limit = net.minecraft.util.Mth.clamp(stat(ability, CompulsionPearlItem.TARGET_LIMIT), 3, 15);
             nearby.sort(Comparator.comparingDouble(mob -> mob.distanceToSqr(origin)));
             targets = nearby.subList(0, Math.min(limit, nearby.size()));
         }
@@ -101,16 +98,16 @@ final class CompulsionPearl {
         }
 
         int seconds = single == null
-                ? Math.clamp(stat(ability, CompulsionPearlItem.AREA_DURATION), 15, 60)
-                : Math.clamp(stat(ability, CompulsionPearlItem.SINGLE_DURATION), 25, 90);
+                ? net.minecraft.util.Mth.clamp(stat(ability, CompulsionPearlItem.AREA_DURATION), 15, 60)
+                : net.minecraft.util.Mth.clamp(stat(ability, CompulsionPearlItem.SINGLE_DURATION), 25, 90);
         int duration = seconds * 20;
-        boolean grace = ability.getRankModifierData(CompulsionPearlItem.GRACE).isEnabled();
-        boolean strength = ability.getRankModifierData(CompulsionPearlItem.STRENGTH).isEnabled();
+        boolean grace = ability.hasPoints(7);
+        boolean strength = ability.hasPoints(35);
         var control = new Control(player.getUUID(), now + duration, now + duration + (grace ? GRACE_PERIOD : 0),
                 targetMask(ability), strength);
         // Mark the whole group before retargeting so newly compelled mobs are already allies.
         for (var mob : targets) {
-            mob.setData(ReliquifiedGoety.COMPULSION, control);
+            ReliquifiedGoety.COMPULSION.set(mob, control);
         }
         for (var mob : targets) {
             installGoals(mob, control);
@@ -119,33 +116,20 @@ final class CompulsionPearl {
         }
 
         int cooldown = duration + COOLDOWN;
-        player.setData(ReliquifiedGoety.COMPULSION_READY_AT, now + cooldown);
+        ReliquifiedGoety.COMPULSION_READY_AT.set(player, now + cooldown);
         player.getCooldowns().addCooldown(pearl, cooldown);
-        level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.9F, 0.9F);
+        level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE, SoundSource.PLAYERS, 0.9F, 0.9F);
         ResearchRelicItem.awardExperience(ability, 12 * targets.size());
         return true;
     }
 
-    private static int stat(AbilityData ability, String id) {
+    private static int stat(Ability ability, String id) {
         return (int) Math.round(ResearchRelicItem.statValue(ability, id));
     }
 
-    private static int targetMask(AbilityData ability) {
-        var data = ability.getTargetingData();
-        int result = 0;
-        if (data.getOption(AbilityTargetingOption.HOSTILE_MOBS, SelectorType.HARMFUL)) {
-            result |= HOSTILE;
-        }
-        if (data.getOption(AbilityTargetingOption.NEUTRAL_MOBS, SelectorType.HARMFUL)) {
-            result |= NEUTRAL;
-        }
-        if (data.getOption(AbilityTargetingOption.PEACEFUL_MOBS, SelectorType.HARMFUL)) {
-            result |= PEACEFUL;
-        }
-        if (data.getOption(AbilityTargetingOption.OTHER_TEAM_PLAYERS, SelectorType.HARMFUL)) {
-            result |= PLAYERS;
-        }
-        return result;
+    private static int targetMask(Ability ability) {
+        return ability.stack().getOrCreateTag().contains("relicgoety_targets")
+                ? ability.stack().getTag().getInt("relicgoety_targets") : HOSTILE | NEUTRAL;
     }
 
     private static boolean canConvert(Mob mob, ServerPlayer caster, boolean peaceful, long now) {
@@ -174,7 +158,7 @@ final class CompulsionPearl {
 
     private static void restoreCooldown(Player entity) {
         if (entity instanceof ServerPlayer player) {
-            long left = player.getExistingData(ReliquifiedGoety.COMPULSION_READY_AT).orElse(0L)
+            long left = ReliquifiedGoety.COMPULSION_READY_AT.get(player)
                     - now(player.serverLevel());
             if (left > 0) {
                 player.getCooldowns().addCooldown(ReliquifiedGoety.COMPULSION_PEARL.get(), (int) left);
@@ -191,7 +175,7 @@ final class CompulsionPearl {
         }
     }
 
-    static void onTick(EntityTickEvent.Post event) {
+    static void onTick(LivingTickEvent event) {
         if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)) {
             return;
         }
@@ -203,7 +187,7 @@ final class CompulsionPearl {
         long now = now(level);
         if (control.endsAt() == 0) {
             if (now >= control.safeUntil()) {
-                mob.removeData(ReliquifiedGoety.COMPULSION);
+                ReliquifiedGoety.COMPULSION.remove(mob);
             }
             return;
         }
@@ -220,14 +204,14 @@ final class CompulsionPearl {
     }
 
     static void onTarget(LivingChangeTargetEvent event) {
-        var target = event.getNewAboutToBeSetTarget();
+        var target = event.getNewTarget();
         if (target != null && event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level
                 && protectedTarget(mob, level, target)) {
             event.setCanceled(true);
         }
     }
 
-    static void onDamage(LivingIncomingDamageEvent event) {
+    static void onDamage(LivingAttackEvent event) {
         if (event.getSource().getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level
                 && protectedTarget(mob, level, event.getEntity())) {
             event.setCanceled(true);
@@ -261,7 +245,7 @@ final class CompulsionPearl {
         }
         if (target instanceof Player player) {
             return (control.targets() & PLAYERS) != 0 && !player.isCreative() && !player.isSpectator()
-                    && caster.canHarmPlayer(player) && !TargetingUtils.areAllied(caster, player);
+                    && caster.canHarmPlayer(player) && !caster.isAlliedTo(player);
         }
         if (!(target instanceof Mob other) || hasOwner(other) || caster.isAlliedTo(other)) {
             return false;
@@ -294,8 +278,9 @@ final class CompulsionPearl {
         var attack = mob.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attack != null) {
             if (control.strength()) {
-                attack.addOrUpdateTransientModifier(new AttributeModifier(STRENGTH_ID, 3,
-                        AttributeModifier.Operation.ADD_VALUE));
+                attack.removeModifier(STRENGTH_ID);
+                attack.addTransientModifier(new AttributeModifier(STRENGTH_ID, "relicgoety:compulsion_strength", 3,
+                        AttributeModifier.Operation.ADDITION));
             } else {
                 attack.removeModifier(STRENGTH_ID);
             }
@@ -318,9 +303,9 @@ final class CompulsionPearl {
             safeUntil = now + GRACE_PERIOD;
         }
         if (safeUntil > now) {
-            mob.setData(ReliquifiedGoety.COMPULSION, new Control(control.caster(), 0, safeUntil, 0, false));
+            ReliquifiedGoety.COMPULSION.set(mob, new Control(control.caster(), 0, safeUntil, 0, false));
         } else {
-            mob.removeData(ReliquifiedGoety.COMPULSION);
+            ReliquifiedGoety.COMPULSION.remove(mob);
         }
         removeMeleeGoal(mob);
         if (control.strength()) {
@@ -333,7 +318,7 @@ final class CompulsionPearl {
     }
 
     private static Control control(Mob mob) {
-        return mob.getExistingDataOrNull(ReliquifiedGoety.COMPULSION);
+        return ReliquifiedGoety.COMPULSION.peek(mob);
     }
 
     private static long now(ServerLevel level) {
@@ -357,10 +342,10 @@ final class CompulsionPearl {
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity target) {
+        protected void checkAndPerformAttack(LivingEntity target, double distance) {
             if (attacker.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
-                super.checkAndPerformAttack(target);
-            } else if (canPerformAttack(target)) {
+                super.checkAndPerformAttack(target, distance);
+            } else if (distance <= getAttackReachSqr(target) && isTimeToAttack()) {
                 resetAttackCooldown();
                 attacker.swing(InteractionHand.MAIN_HAND);
                 target.hurt(attacker.damageSources().mobAttack(attacker), strength ? 5 : 2);

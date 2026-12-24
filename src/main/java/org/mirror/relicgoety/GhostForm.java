@@ -1,6 +1,6 @@
 package org.mirror.relicgoety;
 
-import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
+import org.mirror.relicgoety.ResearchRelicItem.Ability;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,15 +12,15 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 
 public final class GhostForm extends MobEffect {
     private static final float TRIGGER_HEALTH = 6;
@@ -39,7 +39,7 @@ public final class GhostForm extends MobEffect {
     }
 
     public static boolean active(Player player) {
-        return player.hasEffect(ReliquifiedGoety.GHOST_FORM);
+        return player.hasEffect(ReliquifiedGoety.GHOST_FORM.get());
     }
 
     public static boolean insideBlocks(Player player) {
@@ -48,24 +48,24 @@ public final class GhostForm extends MobEffect {
     }
 
     public static Vec3 movement(Player player, Vec3 motion, boolean jumping) {
-        var state = player.getData(ReliquifiedGoety.GHOST_STATE);
+        var state = ReliquifiedGoety.GHOST_STATE.get(player);
         if (state.dimension != player.level().dimension()) {
             state.dimension = player.level().dimension();
             state.ceiling = player.getY() + ASCENT_LIMIT;
         }
-        double rise = jumping ? Math.clamp(state.ceiling - player.getY(), 0, 0.22) : 0;
+        double rise = jumping ? net.minecraft.util.Mth.clamp(state.ceiling - player.getY(), 0, 0.22) : 0;
         return new Vec3(motion.x, rise, motion.z);
     }
 
-    private static Optional<AbilityData> equippedBreath(ServerPlayer player) {
+    private static Optional<Ability> equippedBreath(ServerPlayer player) {
         return ReliquifiedGoety.GHOSTE_CLOACK.get()
                 .equippedAbility(player, "back", GhosteCloackItem.BREATH);
     }
 
-    static void onDamage(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0
-                || player.getHealth() <= 0 || player.getHealth() > TRIGGER_HEALTH
-                || player.getHealth() + event.getNewDamage() <= TRIGGER_HEALTH || active(player)) {
+    static void onDamage(LivingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() <= 0
+                || player.getHealth() <= event.getAmount() || player.getHealth() - event.getAmount() > TRIGGER_HEALTH
+                || player.getHealth() <= TRIGGER_HEALTH || active(player)) {
             return;
         }
         var cloak = ReliquifiedGoety.GHOSTE_CLOACK.get();
@@ -74,11 +74,11 @@ public final class GhostForm extends MobEffect {
         }
         equippedBreath(player).ifPresent(ability -> {
                     int duration = (int) Math.round(ResearchRelicItem.statValue(ability, "duration")) * 20;
-                    var state = player.getData(ReliquifiedGoety.GHOST_STATE);
+                    var state = ReliquifiedGoety.GHOST_STATE.get(player);
                     state.dimension = player.level().dimension();
                     state.ceiling = player.getY() + ASCENT_LIMIT;
                     player.stopRiding();
-                    if (player.addEffect(new MobEffectInstance(ReliquifiedGoety.GHOST_FORM, duration, 0, false, false, false))) {
+                    if (player.addEffect(new MobEffectInstance(ReliquifiedGoety.GHOST_FORM.get(), duration, 0, false, false, false))) {
                         spawnSouls(player, 14);
                     }
                     player.noPhysics = true;
@@ -91,26 +91,27 @@ public final class GhostForm extends MobEffect {
     }
 
     static void onTargetChange(LivingChangeTargetEvent event) {
-        if (event.getNewAboutToBeSetTarget() instanceof Player player && active(player)) {
-            event.setNewAboutToBeSetTarget(null);
+        if (event.getNewTarget() instanceof Player player && active(player)) {
+            event.setNewTarget(null);
         }
     }
 
-    static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    static void onIncomingDamage(LivingAttackEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && active(player) && insideBlocks(player)) {
             event.setCanceled(true);
         }
     }
 
-    static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof Player player)) {
+    static void onPlayerTick(PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) {
             return;
         }
+        var player = event.player;
         if (active(player)) {
-            var state = player.getData(ReliquifiedGoety.GHOST_STATE);
+            var state = ReliquifiedGoety.GHOST_STATE.get(player);
             if (player instanceof ServerPlayer server && (state.dimension != player.level().dimension()
                     || equippedBreath(server).isEmpty())) {
-                if (server.removeEffect(ReliquifiedGoety.GHOST_FORM)) {
+                if (server.removeEffect(ReliquifiedGoety.GHOST_FORM.get())) {
                     finish(server);
                 }
                 return;
@@ -128,10 +129,10 @@ public final class GhostForm extends MobEffect {
             }
             return;
         }
-        if (player.hasData(ReliquifiedGoety.GHOST_STATE)) {
+        if (ReliquifiedGoety.GHOST_STATE.has(player)) {
             if (player instanceof ServerPlayer server) {
                 finish(server);
-            } else if (player.removeData(ReliquifiedGoety.GHOST_STATE).appliedPhysics) {
+            } else if (ReliquifiedGoety.GHOST_STATE.remove(player).appliedPhysics) {
                 player.noPhysics = player.isSpectator();
             }
         }
@@ -145,13 +146,13 @@ public final class GhostForm extends MobEffect {
 
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && active(player)
-                && player.removeEffect(ReliquifiedGoety.GHOST_FORM)) {
+                && player.removeEffect(ReliquifiedGoety.GHOST_FORM.get())) {
             finish(player);
         }
     }
 
     private static void finish(ServerPlayer player) {
-        var state = player.removeData(ReliquifiedGoety.GHOST_STATE);
+        var state = ReliquifiedGoety.GHOST_STATE.remove(player);
         if (state != null && state.appliedPhysics) {
             player.noPhysics = player.isSpectator();
         }
