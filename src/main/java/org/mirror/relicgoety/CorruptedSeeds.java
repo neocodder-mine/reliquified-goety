@@ -3,6 +3,7 @@ package org.mirror.relicgoety;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,7 +21,14 @@ final class CorruptedSeeds extends ResearchRelicItem {
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get()).rankModifier(5, THROWER_IMMUNITY);
+        return super.primaryAbility()
+                .activeContainers(RelicsRelicContainers.HANDS.get())
+                .rankModifier(5, THROWER_IMMUNITY)
+                .research(ResearchTemplate.builder()
+                        .star(0, 9, 22).star(1, 13, 22).star(2, 10, 26).star(3, 12, 26)
+                        .star(4, 15, 19).star(5, 7, 19).star(6, 7, 26).star(7, 15, 26)
+                        .link(6, 0).link(5, 0).link(4, 1).link(1, 7).link(3, 2)
+                        .build());
     }
 
     @Override

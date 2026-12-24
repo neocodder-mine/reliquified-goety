@@ -27,7 +27,7 @@ abstract class ResearchRelicItem extends RelicItem {
 
     @Override
     public String getURI(LivingEntity entity, ItemStack stack) {
-        return "https://neocodder-mine.github.io/mirror-studio/wiki.html?mod=reliquified&article="
+        return "https://neocodder-mine.github.io/jorik-labs/wiki.html?mod=reliquified&article="
                 + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
 

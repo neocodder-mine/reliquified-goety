@@ -3,6 +3,7 @@ package org.mirror.relicgoety;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilitiesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 
 final class GhosteCloackItem extends ResearchRelicItem {
     static final String REDUCTION = "reduction";
@@ -29,10 +30,18 @@ final class GhosteCloackItem extends ResearchRelicItem {
     @Override
     AbilitiesTemplate.AbilitiesTemplateBuilder abilities() {
         return super.abilities().ability(upgradeableAbility(BREATH)
+                .research(ResearchTemplate.builder()
+                        .star(0, 5, 9).star(1, 10, 9).star(2, 7, 15).star(3, 16, 27)
+                        .link(3, 2).link(2, 1).link(2, 0)
+                        .build())
                 .requiredLevel(5)
                 .stat(stat("duration", 3, 4, 20))
                 .build())
                 .ability(upgradeableAbility(SOUL_MENDING)
+                        .research(ResearchTemplate.builder()
+                                .star(0, 2, 19).star(1, 8, 13).star(2, 12, 22).star(3, 19, 14).star(4, 17, 20)
+                                .link(2, 4).link(3, 4).link(1, 0).link(1, 4)
+                                .build())
                         .levelWeight(0)
                         .rankModifier(10, ARMOR_MENDING)
                         .requiredLevel(5)

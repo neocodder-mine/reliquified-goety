@@ -6,6 +6,7 @@ import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate
 import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingOption;
 import it.hurts.sskirillss.relics.api.relics.abilities.targeting.AbilityTargetingTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.targeting.SelectorType;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -36,6 +37,11 @@ final class CompulsionPearlItem extends ResearchRelicItem {
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
         return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
+                .research(ResearchTemplate.builder()
+                        .star(0, 15, 7).star(1, 4, 19).star(2, 11, 27).star(3, 1, 27)
+                        .star(4, 21, 15).star(5, 10, 14).star(6, 16, 19)
+                        .link(0, 5).link(5, 6).link(6, 4).link(5, 1).link(1, 2).link(2, 3)
+                        .build())
                 .stat(stat(AREA_DURATION, 15, 20, 60))
                 .stat(stat(SINGLE_DURATION, 25, 30, 90))
                 .rankModifier(1, GRACE)
