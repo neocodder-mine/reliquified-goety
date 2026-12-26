@@ -1,8 +1,11 @@
 package org.mirror.relicgoety;
 
 import com.Polarice3.Goety.utils.SEHelper;
+import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 final class SoulHealer {
@@ -29,16 +32,37 @@ final class SoulHealer {
             return;
         }
         var ability = healer.equippedAbility(player, "necklace").orElse(null);
-        if (ability == null || !SEHelper.getSoulsAmount(player, SOUL_COST)) {
+        if (ability == null) {
             return;
         }
-
-        player.heal(Math.round(ResearchRelicItem.statValue(ability, "healing")));
+        int cost = Math.min(SOUL_COST, SEHelper.getSoulAmountInt(player));
+        if (cost < 25 || (cost < SOUL_COST && !ability.getRankModifierData(SoulHealerItem.LAST_HOPE).isEnabled())) {
+            return;
+        }
+        float healing = Math.round(ResearchRelicItem.statValue(ability, "healing")) * (cost / (float) SOUL_COST);
+        float excess = healing - (player.getMaxHealth() - previousHealth);
+        player.heal(healing);
         if (player.getHealth() <= previousHealth) {
             return;
         }
 
-        SEHelper.decreaseSoulsNoDiscount(player, SOUL_COST);
+        SEHelper.decreaseSoulsNoDiscount(player, cost);
+        if (ability.getRankModifierData(SoulHealerItem.CLEANSE).isEnabled()) {
+            var effects = List.of(MobEffects.POISON, MobEffects.WITHER, MobEffects.WEAKNESS, MobEffects.MOVEMENT_SLOWDOWN)
+                    .stream().filter(player::hasEffect).toList();
+            if (!effects.isEmpty()) {
+                player.removeEffect(effects.get(player.getRandom().nextInt(effects.size())));
+            }
+        }
+        if (excess > 0 && player.getHealth() >= player.getMaxHealth()
+                && ability.getRankModifierData(SoulHealerItem.OVERFLOW).isEnabled()) {
+            float previous = player.getAbsorptionAmount();
+            if (previous < 4) {
+                // Vanilla can refill absorption even if an existing effect outlasts this one.
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 15 * 20));
+                player.setAbsorptionAmount(Math.min(4, Math.min(player.getAbsorptionAmount(), previous + excess)));
+            }
+        }
         player.serverLevel().sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + player.getBbHeight(),
                 player.getZ(), 4, 0.25, 0.2, 0.25, 0);
         cooldowns.addCooldown(healer, COOLDOWN);

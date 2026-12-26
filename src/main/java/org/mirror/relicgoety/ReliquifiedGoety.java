@@ -64,10 +64,14 @@ public final class ReliquifiedGoety {
             ATTACHMENTS.register("ghost_state", () -> AttachmentType.builder(GhostForm.State::new).build());
     static final Supplier<AttachmentType<SkyWalking>> SKY_WALKING =
             ATTACHMENTS.register("sky_walking", () -> AttachmentType.builder(SkyWalking::new).build());
+    static final Supplier<AttachmentType<SwiftnessBoots.Evasion>> EVASION =
+            ATTACHMENTS.register("evasion", () -> AttachmentType.builder(SwiftnessBoots.Evasion::new).build());
     static final Supplier<AttachmentType<Vec3>> BOOTS_LAST_POSITION =
             ATTACHMENTS.register("boots_last_position", () -> AttachmentType.builder(() -> Vec3.ZERO).build());
     static final Supplier<AttachmentType<Integer>> CLOAK_HITS =
             ATTACHMENTS.register("cloak_hits", () -> AttachmentType.builder(() -> 0).build());
+    static final Supplier<AttachmentType<Long>> SATURATION_READY_AT = ATTACHMENTS.register("saturation_ready_at",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).copyOnDeath().build());
     static final Supplier<AttachmentType<Long>> SOUL_MENDING_READY_AT = ATTACHMENTS.register("soul_mending_ready_at",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).copyOnDeath().build());
     static final Supplier<AttachmentType<CompulsionPearl.Control>> COMPULSION =
@@ -124,6 +128,7 @@ public final class ReliquifiedGoety {
             ITEMS.register("protective_belt", ProtectiveBeltItem::new);
 
     public ReliquifiedGoety(IEventBus modBus) {
+        modBus.addListener(SkyStep::register);
         modBus.addListener(ScalkMaskInput::register);
         modBus.addListener(UnderwaterWhip::registerAttributes);
         ITEMS.register(modBus);
@@ -137,7 +142,9 @@ public final class ReliquifiedGoety {
         NeoForge.EVENT_BUS.addListener(GhostForm::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(GhostForm::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(GhostForm::onLogin);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, SwiftnessBoots::dodge);
         NeoForge.EVENT_BUS.addListener(SwiftnessBoots::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ThrownCorruptedSeeds::onDeath);
         NeoForge.EVENT_BUS.addListener(CorruptedSeeds::preventCuriosEquip);
         NeoForge.EVENT_BUS.addListener(SoulHealer::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(GhosteCloack::onDamage);

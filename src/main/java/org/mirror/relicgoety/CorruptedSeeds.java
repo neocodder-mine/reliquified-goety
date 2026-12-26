@@ -16,6 +16,8 @@ import net.neoforged.neoforge.common.util.TriState;
 import top.theillusivec4.curios.api.event.CurioCanEquipEvent;
 
 final class CorruptedSeeds extends ResearchRelicItem {
+    private static final String WILTING = "wilting";
+    private static final String CONTAGION = "contagion";
     private static final int COOLDOWN = 30 * 20;
     private static final String THROWER_IMMUNITY = "thrower_immunity";
 
@@ -23,6 +25,8 @@ final class CorruptedSeeds extends ResearchRelicItem {
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
         return super.primaryAbility()
                 .activeContainers(RelicsRelicContainers.HANDS.get())
+                .rankModifier(1, WILTING)
+                .rankModifier(3, CONTAGION)
                 .rankModifier(5, THROWER_IMMUNITY)
                 .research(ResearchTemplate.builder()
                         .star(0, 9, 22).star(1, 13, 22).star(2, 10, 26).star(3, 12, 26)
@@ -56,6 +60,8 @@ final class CorruptedSeeds extends ResearchRelicItem {
             return InteractionResultHolder.fail(stack);
         }
         var thrown = new ThrownCorruptedSeeds(level, player, stack, (int) value(ability) * 20,
+                ability.getRankModifierData(WILTING).isEnabled(),
+                ability.getRankModifierData(CONTAGION).isEnabled(),
                 ability.getRankModifierData(THROWER_IMMUNITY).isEnabled());
         thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 0.8F, 0.5F);
         if (!level.addFreshEntity(thrown)) {

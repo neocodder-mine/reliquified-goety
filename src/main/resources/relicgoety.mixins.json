@@ -2,8 +2,9 @@
   "required": true,
   "package": "org.mirror.relicgoety.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["LivingEntityMixin", "ProjectileWeaponItemMixin", "ServerMovementMixin", "ItemStackBreakMixin", "GhostPlayerMixin", "AreaEffectCloudMixin", "GoetySoulRewardMixin", "GoetyBulwarkMixin", "GoetyBulwarkDamageMixin", "GoetyWandMixin", "PlayerMeleeMixin"],
+  "mixins": ["LivingEntityMixin", "ProjectileWeaponItemMixin", "AbstractArrowMixin", "ServerMovementMixin", "ItemStackBreakMixin", "GhostPlayerMixin", "AreaEffectCloudMixin", "GoetySoulRewardMixin", "GoetyBulwarkMixin", "GoetyBulwarkDamageMixin", "GoetyWandMixin", "PlayerMeleeMixin"],
   "client": [
+    "client.EcholocationMixin",
     "client.DiscordWidgetMixin",
     "client.RenderTypeAccess",
     "client.RenderTypeStateAccess",

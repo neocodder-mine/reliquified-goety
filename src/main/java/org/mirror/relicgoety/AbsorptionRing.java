@@ -77,11 +77,23 @@ public final class AbsorptionRing {
         int before = SEHelper.getSoulAmountInt(player);
         gain.call(player, amount);
         int earned = SEHelper.getSoulAmountInt(player) - before;
-        if (earned > 0) {
-            int bonus = gainSouls(player, earned);
-            if (bonus > 0) {
-                reward(player, ability, bonus, 0);
+        int bonus = earned > 0 ? gainSouls(player, earned) : 0;
+        float healed = 0;
+        if (ability.getRankModifierData(AbsorptionRingItem.SATURATION).isEnabled()
+                && soulSpace(player) == 0 && (SEHelper.getSEActive(player) || !TotemFinder.FindTotem(player).isEmpty())) {
+            int excess = (earned > 0 ? earned : amount) - bonus;
+            long now = player.serverLevel().getGameTime();
+            if (excess >= 10 && now >= player.getData(ReliquifiedGoety.SATURATION_READY_AT)) {
+                float health = player.getHealth();
+                player.heal(Math.min(4, excess / 10));
+                healed = Math.max(0, player.getHealth() - health);
+                if (healed > 0) {
+                    player.setData(ReliquifiedGoety.SATURATION_READY_AT, now + 200);
+                }
             }
+        }
+        if (bonus > 0 || healed > 0) {
+            reward(player, ability, bonus, healed);
         }
     }
 
@@ -96,7 +108,7 @@ public final class AbsorptionRing {
                 boolean hit = hurt.call(target, source, (float) stat(torment, AbsorptionRingItem.DAMAGE));
                 if (hit) {
                     knockBack(player, target, 1.2);
-                    release(player, torment, target);
+                    release(player, torment, target, !target.isAlive());
                 } else {
                     setState(ring, new State(state(ring).hits(), 1));
                 }
@@ -246,6 +258,7 @@ public final class AbsorptionRing {
 
         var ring = stack(torment);
         setState(ring, new State(state(ring).hits(), 0));
+        boolean killed = false;
         boolean hit = false;
         var source = player.damageSources().playerAttack(player);
         var targets = player.serverLevel().getEntitiesOfClass(LivingEntity.class,
@@ -255,6 +268,7 @@ public final class AbsorptionRing {
         for (var target : targets) {
             if (target.hurt(source, 3)) {
                 knockBack(player, target, 0.5);
+                killed |= !target.isAlive();
                 hit = true;
             }
         }
@@ -263,7 +277,7 @@ public final class AbsorptionRing {
             return;
         }
 
-        release(player, torment, player);
+        release(player, torment, player, killed);
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
     }
@@ -290,7 +304,13 @@ public final class AbsorptionRing {
         target.knockback(strength, player.getX() - target.getX(), player.getZ() - target.getZ());
     }
 
-    private static void release(ServerPlayer player, AbilityData ability, LivingEntity center) {
+    private static void release(ServerPlayer player, AbilityData ability, LivingEntity center, boolean killed) {
+        if (ability.getRankModifierData(AbsorptionRingItem.LINGERING_PAIN).isEnabled()) {
+            var ring = stack(ability);
+            var current = state(ring);
+            double retained = killed ? 0.30 : 0.15;
+            setState(ring, new State(current.hits(), Math.min(1, current.charge() + retained)));
+        }
         ability.getAbilitiesData().getRelicData().getLevelingData()
                 .addExperience(AbsorptionRingItem.TORMENT, AbsorptionRingItem.RELEASE, 8);
         player.displayClientMessage(Component.translatable("item.relicgoety.absorption_ring.charge",

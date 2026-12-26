@@ -5,6 +5,7 @@ import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 
 final class FlamingQuiverItem extends ResearchRelicItem {
+    static final String SOUL_FLAME = "soul_flame";
     static final String COOLDOWN = "cooldown";
     static final String SHOTS = "shots";
     static final String CROSSBOW = "crossbow";
@@ -15,6 +16,7 @@ final class FlamingQuiverItem extends ResearchRelicItem {
         return super.primaryAbility()
                 .stat(stat(SHOTS, 7, 8, 14))
                 .rankModifier(1, CROSSBOW)
+                .rankModifier(3, SOUL_FLAME)
                 .rankModifier(5, DOUBLE_SHOT)
                 .research(ResearchTemplate.builder()
                         .star(0, 0, 1).star(1, 3, 6).star(2, 5, 4).star(3, 20, 21)

@@ -1,23 +1,26 @@
 package org.mirror.relicgoety;
 
+import com.Polarice3.Goety.api.entities.IOwned;
+import com.Polarice3.Goety.utils.SEHelper;
 import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilitiesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.ExperienceSourcesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
+import it.hurts.sskirillss.relics.api.relics.abilities.stats.StatStackingType;
 import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
 import it.hurts.sskirillss.relics.api.relics.data.RelicData;
-import it.hurts.sskirillss.relics.api.relics.abilities.stats.StatStackingType;
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.init.RelicsScalingModels;
-import it.hurts.sskirillss.relics.items.relics.base.data.leveling.LevelingTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.RelicItem;
+import it.hurts.sskirillss.relics.items.relics.base.data.leveling.LevelingTemplate;
 import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
+import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import java.util.Optional;
 import top.theillusivec4.curios.api.CuriosApi;
 
 abstract class ResearchRelicItem extends RelicItem {
@@ -76,6 +79,15 @@ abstract class ResearchRelicItem extends RelicItem {
     static double statValue(AbilityData ability, String id) {
         var stat = ability.getStatData(id);
         return stat.getStacking().clampedTotal(stat.getValue());
+    }
+
+    static boolean hostileTo(Player player, LivingEntity target) {
+        if (!(target instanceof Enemy) || !target.isAlive() || target.isSpectator() || player.isAlliedTo(target)
+                || target instanceof IOwned servant && player.getUUID().equals(servant.getOwnerId())) {
+            return false;
+        }
+        var souls = SEHelper.getCapability(player);
+        return !souls.allyList().contains(target.getUUID()) && !souls.allyTypeList().contains(target.getType());
     }
 
     static void awardExperience(AbilityData ability, double amount) {

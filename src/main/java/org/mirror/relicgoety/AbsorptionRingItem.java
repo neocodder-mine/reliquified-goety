@@ -10,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 final class AbsorptionRingItem extends ResearchRelicItem {
+    static final String SATURATION = "saturation";
+    static final String LINGERING_PAIN = "lingering_pain";
     static final String LOOT_CHANCE = "loot_chance";
     static final String STEAL_CHANCE = "steal_chance";
     static final String STEAL_AMOUNT = "steal_amount";
@@ -35,6 +37,7 @@ final class AbsorptionRingItem extends ResearchRelicItem {
                 .stat(stat(STEAL_AMOUNT, 10, 13, 25))
                 .stat(stat(LEECH_CHANCE, 5, 7, 15))
                 .stat(stat(LEECH_HEALING, 1, 2, 6))
+                .rankModifier(1, SATURATION)
                 .rankModifier(5, FIFTH_STRIKE);
     }
 
@@ -44,6 +47,7 @@ final class AbsorptionRingItem extends ResearchRelicItem {
                 .stat(stat(SOUL_THRESHOLD, 300, 270, 150))
                 .stat(stat(HEALTH_THRESHOLD, 40, 36, 20))
                 .stat(stat(DAMAGE, 2, 3, 8))
+                .rankModifier(3, LINGERING_PAIN)
                 .rankModifier(5, SHOCKWAVE)
                 .experienceSources(ExperienceSourcesTemplate.builder().source(RELEASE).build())
                 .build());

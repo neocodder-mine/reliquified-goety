@@ -8,6 +8,8 @@ import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
 
 final class ScalkMaskItem extends ResearchRelicItem {
+    static final String ECHOLOCATION = "echolocation";
+    static final String PIERCING_SOUND = "piercing_sound";
     static final String DAMAGE = "damage";
     static final String RANGE = "range";
     static final String PREPARATION = "preparation";
@@ -41,6 +43,8 @@ final class ScalkMaskItem extends ResearchRelicItem {
                 .stat(stat(PREPARATION, 6, 5, 3))
                 .stat(stat(COOLDOWN, 6, 5, 2))
                 .stat(stat(SOUL_COST, 32, 28, 16))
+                .rankModifier(1, ECHOLOCATION)
+                .rankModifier(3, PIERCING_SOUND)
                 .rankModifier(5, FOURFOLD)
                 .research(ResearchTemplate.builder()
                         .star(0, 20, 4).star(1, 20, 23).star(2, 17, 5).star(3, 17, 22)

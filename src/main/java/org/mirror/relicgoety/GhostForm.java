@@ -9,14 +9,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -80,6 +81,9 @@ public final class GhostForm extends MobEffect {
                     player.stopRiding();
                     if (player.addEffect(new MobEffectInstance(ReliquifiedGoety.GHOST_FORM, duration, 0, false, false, false))) {
                         spawnSouls(player, 14);
+                        if (ability.getRankModifierData(GhosteCloackItem.GRAVE_CHILL).isEnabled()) {
+                            chillNearbyEnemies(player);
+                        }
                     }
                     player.noPhysics = true;
                     state.appliedPhysics = true;
@@ -88,6 +92,14 @@ public final class GhostForm extends MobEffect {
                         mob.setTarget(null);
                     }
                 });
+    }
+
+    private static void chillNearbyEnemies(ServerPlayer player) {
+        for (var mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(5),
+                mob -> mob.distanceToSqr(player) <= 25 && ResearchRelicItem.hostileTo(player, mob))) {
+            mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1), player);
+            mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100), player);
+        }
     }
 
     static void onTargetChange(LivingChangeTargetEvent event) {

@@ -4,12 +4,13 @@ import com.Polarice3.Goety.api.magic.IChargingSpell;
 import com.Polarice3.Goety.api.magic.ISpell;
 import com.Polarice3.Goety.api.magic.SpellType;
 import com.Polarice3.Goety.common.items.magic.DarkWand;
+import com.Polarice3.Goety.utils.SEHelper;
 import it.hurts.sskirillss.relics.api.events.relic.abilities.ability.AbilityModeSwitchEvent;
 import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
-import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
 import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
+import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootTemplate;
 import java.util.HashMap;
@@ -33,6 +34,8 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class ResonanceBeadsItem extends ResearchRelicItem {
+    private static final String STEADY_RESONANCE = "steady_resonance";
+    private static final String SOUL_RESONANCE = "soul_resonance";
     private static final String WINDOW = "window";
     private static final String GUARD = "guard";
     private static final String QUICKEN = "quicken";
@@ -65,6 +68,8 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
                 .stat(stat(GUARD, 2, 3, 6))
                 .modes(GUARD, QUICKEN)
+                .rankModifier(1, STEADY_RESONANCE)
+                .rankModifier(3, SOUL_RESONANCE)
                 .rankModifier(5, QUICKEN);
     }
 
@@ -87,7 +92,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         return null;
     }
 
-    public static void cast(LivingEntity caster, ItemStack wand, ISpell spell, Runnable action, boolean ongoing) {
+    public static void cast(LivingEntity caster, ItemStack wand, ISpell spell, Runnable action, boolean ongoing, int paid) {
         if (!(caster instanceof ServerPlayer player) || wand != player.getMainHandItem()
                 || spell.getSpellType() == SpellType.NONE || heldAbility(player) == null) {
             action.run();
@@ -101,6 +106,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         if (cast == null || cast.school != school || cast.wand != wand || cast.beads != beads) {
             cast = new Cast(player, wand, beads, school);
         }
+        cast.paid = paid;
         state.channel = ongoing ? cast : null;
         cast.expires = player.serverLevel().getGameTime() + CAST_LIFETIME;
 
@@ -148,20 +154,22 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
 
         var id = target.getUUID();
         var mark = state.marks.get(id);
-        if (mark == null || mark.expires <= now || mark.beads != cast.beads) {
-            if (target.isAlive()) {
+        boolean marked = mark != null && mark.expires > now && mark.beads == cast.beads;
+        if (!marked || mark.school == cast.school) {
+            if (target.isAlive() && (!marked || !mark.refreshed && ability.getRankModifierData(STEADY_RESONANCE).isEnabled())) {
                 long window = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, WINDOW)), 6, 10);
-                state.marks.put(id, new Mark(cast.school, cast.beads, now + window * 20));
+                state.marks.put(id, new Mark(cast.school, cast.beads, now + window * 20, marked));
                 showMark(player, target);
             }
-            return;
-        }
-        if (mark.school == cast.school) {
             return;
         }
 
         state.marks.clear();
         player.getCooldowns().addCooldown(ReliquifiedGoety.RESONANCE_BEADS.get(), COOLDOWN);
+        if (cast.paid >= 5 && ability.getRankModifierData(SOUL_RESONANCE).isEnabled()) {
+            SEHelper.increaseSouls(player, Math.min(50, cast.paid / 5));
+            cast.paid = 0;
+        }
         boolean quicken = QUICKEN.equals(ability.getMode())
                 && ability.getRankModifierData(QUICKEN).isUnlocked();
         float guard = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GUARD)), 2, 6);
@@ -276,7 +284,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         int acceleratedDuration;
     }
 
-    private record Mark(SpellType school, ItemStack beads, long expires) {}
+    private record Mark(SpellType school, ItemStack beads, long expires, boolean refreshed) {}
 
     private record Reward(ItemStack beads, boolean quicken, float guard, long expires) {}
 
@@ -286,6 +294,7 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
         final ItemStack beads;
         final SpellType school;
         final Set<UUID> hits = new HashSet<>();
+        int paid;
         long expires;
 
         Cast(ServerPlayer player, ItemStack wand, ItemStack beads, SpellType school) {

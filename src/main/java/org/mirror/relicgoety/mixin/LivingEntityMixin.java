@@ -1,19 +1,21 @@
 package org.mirror.relicgoety.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.phys.Vec3;
-import org.mirror.relicgoety.SkyWalking;
-import org.mirror.relicgoety.GhostForm;
 import net.minecraft.world.entity.player.Player;
-import org.spongepowered.asm.mixin.Shadow;
+import net.minecraft.world.phys.Vec3;
+import org.mirror.relicgoety.GhostForm;
+import org.mirror.relicgoety.SkyWalking;
+import org.mirror.relicgoety.SwiftnessBoots;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
@@ -26,11 +28,16 @@ abstract class LivingEntityMixin {
         }
     }
 
+    @ModifyReturnValue(method = "getBlockSpeedFactor", at = @At("RETURN"))
+    private float relicgoety$lightStep(float factor) {
+        return (Object) this instanceof Player player ? SwiftnessBoots.speedFactor(player, factor) : factor;
+    }
+
     @Shadow protected boolean jumping;
 
     @Inject(method = "travel", at = @At("HEAD"))
     private void relicgoety$tickSkyWalking(Vec3 input, CallbackInfo callback) {
-        SkyWalking.tick((LivingEntity) (Object) this);
+        SkyWalking.tick((LivingEntity) (Object) this, jumping);
     }
 
     @Redirect(method = "handleRelativeFrictionAndCalculateMovement", at = @At(value = "INVOKE",
@@ -41,7 +48,7 @@ abstract class LivingEntityMixin {
             movement = GhostForm.movement(player, movement, jumping);
             player.setDeltaMovement(movement);
         } else if (SkyWalking.active(entity)) {
-            movement = new Vec3(movement.x, entity.isShiftKeyDown() ? -0.12 : 0, movement.z);
+            movement = new Vec3(movement.x, SkyWalking.verticalSpeed(entity, movement.y), movement.z);
             entity.setDeltaMovement(movement);
             entity.resetFallDistance();
         } else if (SkyWalking.isSteppingOff(entity) && movement.y < 0

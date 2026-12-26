@@ -6,6 +6,8 @@ import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate
 import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 
 final class GhosteCloackItem extends ResearchRelicItem {
+    static final String RESIDUAL_ENERGY = "residual_energy";
+    static final String GRAVE_CHILL = "grave_chill";
     static final String REDUCTION = "reduction";
     static final String HIT_INTERVAL = "hit_interval";
     static final String BREATH = "ghost_breath";
@@ -24,7 +26,9 @@ final class GhosteCloackItem extends ResearchRelicItem {
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().stat(stat(HIT_INTERVAL, 15, 12, 5));
+        return super.primaryAbility()
+                .stat(stat(HIT_INTERVAL, 15, 12, 5))
+                .rankModifier(1, RESIDUAL_ENERGY);
     }
 
     @Override
@@ -34,6 +38,7 @@ final class GhosteCloackItem extends ResearchRelicItem {
                         .star(0, 5, 9).star(1, 10, 9).star(2, 7, 15).star(3, 16, 27)
                         .link(3, 2).link(2, 1).link(2, 0)
                         .build())
+                .rankModifier(3, GRAVE_CHILL)
                 .requiredLevel(5)
                 .stat(stat("duration", 3, 4, 20))
                 .build())

@@ -1,5 +1,6 @@
 package org.mirror.relicgoety;
 
+import com.Polarice3.Goety.utils.SEHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -29,7 +30,11 @@ final class GhosteCloack {
         }
         player.removeData(ReliquifiedGoety.CLOAK_HITS);
         float reduction = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, GhosteCloackItem.REDUCTION)), 10, 50);
-        event.setNewDamage(event.getNewDamage() * (1 - reduction / 100));
+        float damage = event.getNewDamage();
+        event.setNewDamage(damage * (1 - reduction / 100));
+        if (ability.getRankModifierData(GhosteCloackItem.RESIDUAL_ENERGY).isEnabled()) {
+            SEHelper.increaseSouls(player, Math.clamp(Math.round(damage * reduction / 200), 1, 10));
+        }
         ResearchRelicItem.awardExperience(ability, 16);
         player.serverLevel().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1,
                 player.getZ(), 12, 0.35, 0.5, 0.35, 0.02);

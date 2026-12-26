@@ -78,6 +78,7 @@ final class ScalkMask {
             state.charge = new Charge(stack, now + preparation,
                     stat(ability, ScalkMaskItem.DAMAGE, 4, 10), stat(ability, ScalkMaskItem.RANGE, 8, 15),
                     cost, stat(ability, ScalkMaskItem.COOLDOWN, 2, 6) * 20,
+                    ability.getRankModifierData(ScalkMaskItem.PIERCING_SOUND).isEnabled(),
                     ability.getRankModifierData(ScalkMaskItem.FOURFOLD).isEnabled());
             player.setData(ReliquifiedGoety.SCALK_MASK_CAST, new ScalkMaskCast(now, preparation, false));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE,
@@ -142,21 +143,26 @@ final class ScalkMask {
         var origin = player.getEyePosition();
         var end = origin.add(direction.scale(charge.range));
         var bounds = player.getBoundingBox().expandTowards(direction.scale(charge.range)).inflate(1);
-        var result = ProjectileUtil.getEntityHitResult(player, origin, end, bounds,
-                entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator()
-                        && !SEHelper.isAlly(player, living), charge.range * charge.range);
         for (int step = 1; step <= charge.range; step++) {
             var pos = origin.add(direction.scale(step));
             level.sendParticles(ParticleTypes.SONIC_BOOM, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
         }
-        if (result == null || !(result.getEntity() instanceof LivingEntity target) || hit.contains(target.getUUID())) {
-            return;
-        }
-        if (target.hurt(player.damageSources().sonicBoom(player), charge.damage)) {
-            hit.add(target.getUUID());
-            double resistance = 1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-            target.push(direction.x * 2.5 * resistance, direction.y * 0.5 * resistance,
-                    direction.z * 2.5 * resistance);
+        LivingEntity first = null;
+        for (int i = 0; i < (charge.piercing ? 2 : 1); i++) {
+            var previous = first;
+            var result = ProjectileUtil.getEntityHitResult(player, origin, end, bounds,
+                    entity -> entity != previous && entity instanceof LivingEntity living && living.isAlive()
+                            && !living.isSpectator() && !SEHelper.isAlly(player, living), charge.range * charge.range);
+            if (result == null || !(result.getEntity() instanceof LivingEntity target)) break;
+            first = target;
+            if (hit.contains(target.getUUID())) continue;
+            float damage = i == 0 ? charge.damage : charge.damage * 0.5F;
+            if (target.hurt(player.damageSources().sonicBoom(player), damage)) {
+                hit.add(target.getUUID());
+                double resistance = 1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+                target.push(direction.x * 2.5 * resistance, direction.y * 0.5 * resistance,
+                        direction.z * 2.5 * resistance);
+            }
         }
     }
 
@@ -167,5 +173,5 @@ final class ScalkMask {
     }
 
     private record Charge(ItemStack stack, long readyAt, int damage, int range, int cost, int cooldown,
-                          boolean fourfold) {}
+                          boolean piercing, boolean fourfold) {}
 }
