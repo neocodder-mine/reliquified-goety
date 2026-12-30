@@ -28,14 +28,14 @@ final class UnderwaterWhipItem extends ResearchRelicItem {
 
     @Override
     AbilityStatTemplate createStatTemplate() {
-        return stat(DAMAGE, 4, 4, 8);
+        return stat(DAMAGE, 4, 5, 8);
     }
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
         return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
-                .stat(stat(RANGE, 4, 4, 8))
-                .stat(stat(COOLDOWN, 30, 30, 20).toBuilder()
+                .stat(stat(RANGE, 4, 5, 8))
+                .stat(stat(COOLDOWN, 30, 28, 20).toBuilder()
                         .formatValue(value -> Math.round(value) / 20.0).build())
                 .rankModifier(1, CURRENT)
                 .rankModifier(3, SLOWING)

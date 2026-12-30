@@ -5,17 +5,14 @@ import it.hurts.sskirillss.relics.client.style.base.RelicStyle;
 import it.hurts.sskirillss.relics.init.RelicsRelicStyles;
 import java.io.IOException;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
@@ -28,15 +25,24 @@ final class ClientRenderers {
     static void registerRelicStyles(FMLCommonSetupEvent event) {
         // Relics builds its style cache during client setup.
         for (var entry : ReliquifiedGoety.ITEMS.getEntries()) {
-            if (entry.get() instanceof ResearchRelicItem relic) {
-                RelicsRelicStyles.register(relic, () -> new RelicStyle() {
-                    @Override
-                    public ResourceLocation getTooltipFrameTexture(LivingEntity entity, ItemStack stack) {
-                        return null;
-                    }
-                });
+            if (entry.get() instanceof UnderwaterWhipItem whip) {
+                RelicsRelicStyles.register(whip, UnderwaterWhipStyle::new);
+            } else if (entry.get() instanceof BootsOfSwiftnessItem boots) {
+                RelicsRelicStyles.register(boots, BootsOfSwiftnessStyle::new);
+            } else if (entry.get() instanceof AbsorptionRingItem ring) {
+                RelicsRelicStyles.register(ring, AbsorptionRingStyle::new);
+            } else if (entry.get() instanceof ScalkMaskItem mask) {
+                RelicsRelicStyles.register(mask, ScalkMaskStyle::new);
+            } else if (entry.get() instanceof ResearchRelicItem relic) {
+                RelicsRelicStyles.register(relic, RelicStyle::new);
             }
         }
+    }
+
+    @SubscribeEvent
+    static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener)
+                manager -> MissingFrameStyle.clearCache());
     }
 
     @SubscribeEvent
@@ -56,15 +62,8 @@ final class ClientRenderers {
     }
 
     @SubscribeEvent
-    static void registerModels(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) ScalkMaskModel::reload);
-    }
-
-    @SubscribeEvent
     static void registerCurios(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            CuriosRendererRegistry.register(ReliquifiedGoety.BOOTS_OF_SWIFTNESS.get(), SwiftnessBootsRenderer::new);
-            CuriosRendererRegistry.register(ReliquifiedGoety.SCALK_MASK.get(), ScalkMaskRenderer::new);
-        });
+        event.enqueueWork(() -> CuriosRendererRegistry.register(
+                ReliquifiedGoety.BOOTS_OF_SWIFTNESS.get(), SwiftnessBootsRenderer::new));
     }
 }

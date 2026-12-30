@@ -25,11 +25,6 @@ final class CompulsionPearlItem extends ResearchRelicItem {
     static final String STRENGTH = "strength";
 
     @Override
-    int maxRank() {
-        return 10;
-    }
-
-    @Override
     AbilityStatTemplate createStatTemplate() {
         return stat(TARGET_LIMIT, 3, 4, 15);
     }
@@ -45,8 +40,8 @@ final class CompulsionPearlItem extends ResearchRelicItem {
                 .stat(stat(AREA_DURATION, 15, 20, 60))
                 .stat(stat(SINGLE_DURATION, 25, 30, 90))
                 .rankModifier(1, GRACE)
-                .rankModifier(5, PEACEFUL)
-                .rankModifier(10, STRENGTH)
+                .rankModifier(3, PEACEFUL)
+                .rankModifier(5, STRENGTH)
                 .targeting(AbilityTargetingTemplate.builder(SelectorType.HARMFUL)
                         .option(AbilityTargetingOption.HOSTILE_MOBS)
                         .option(AbilityTargetingOption.NEUTRAL_MOBS)

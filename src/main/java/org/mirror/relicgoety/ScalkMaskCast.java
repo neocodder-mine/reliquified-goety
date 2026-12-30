@@ -5,7 +5,6 @@ import net.minecraft.network.codec.StreamCodec;
 
 record ScalkMaskCast(long startedAt, int durationTicks, boolean released) {
     static final ScalkMaskCast EMPTY = new ScalkMaskCast(0, 0, false);
-    static final int RELEASE_TICKS = 46;
 
     static final StreamCodec<RegistryFriendlyByteBuf, ScalkMaskCast> STREAM_CODEC = StreamCodec.of(
             (buffer, cast) -> {

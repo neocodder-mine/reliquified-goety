@@ -37,6 +37,13 @@ abstract class ResearchRelicItem extends RelicItem {
     @Override
     public RelicData getRelicData(LivingEntity entity, ItemStack stack) {
         var data = super.getRelicData(entity, stack);
+        if (this instanceof CompulsionPearlItem || this instanceof GhosteCloackItem) {
+            var leveling = data.getLevelingData();
+            if (leveling.getRank() > maxRank()) {
+                // Older copies can have ranks VI-X; keep their level and XP when reducing the rank cap.
+                leveling.setRank(maxRank());
+            }
+        }
         var abilities = data.getAbilitiesData();
         for (var entry : abilities.getComponent().getAbilities().entrySet()) {
             var component = entry.getValue();

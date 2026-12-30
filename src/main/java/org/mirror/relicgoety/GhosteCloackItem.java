@@ -15,11 +15,6 @@ final class GhosteCloackItem extends ResearchRelicItem {
     static final String ARMOR_MENDING = "armor_mending";
 
     @Override
-    int maxRank() {
-        return 10;
-    }
-
-    @Override
     AbilityStatTemplate createStatTemplate() {
         return stat(REDUCTION, 10, 15, 50);
     }
@@ -48,7 +43,7 @@ final class GhosteCloackItem extends ResearchRelicItem {
                                 .link(2, 4).link(3, 4).link(1, 0).link(1, 4)
                                 .build())
                         .levelWeight(0)
-                        .rankModifier(10, ARMOR_MENDING)
+                        .rankModifier(5, ARMOR_MENDING)
                         .requiredLevel(5)
                         .stat(stat("durability", 15, 20, 50))
                         .stat(stat("cooldown", 120, 110, 90))

@@ -13,12 +13,12 @@ final class ProtectiveBeltItem extends ResearchRelicItem {
 
     @Override
     AbilityStatTemplate createStatTemplate() {
-        return stat(SHIELDS, 3, 3, 8);
+        return stat(SHIELDS, 3, 4, 8);
     }
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().stat(stat(COOLDOWN, 120, 120, 90))
+        return super.primaryAbility().stat(stat(COOLDOWN, 120, 114, 90))
                 .rankModifier(1, SOUL_FRAGMENTS)
                 .rankModifier(3, REINFORCED)
                 .rankModifier(5, LAST_STAND)

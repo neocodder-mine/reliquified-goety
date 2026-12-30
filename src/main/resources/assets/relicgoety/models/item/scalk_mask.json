@@ -3,18 +3,12 @@
   "textures": {
     "layer0": "relicgoety:item/scalk_mask"
   },
-  "display": {
-    "head": {
-      "rotation": [
-        0,
-        -90,
-        0
-      ],
-      "translation": [
-        0,
-        1.75,
-        -7
-      ]
+  "overrides": [
+    {
+      "predicate": {
+        "relics:flawless": 1
+      },
+      "model": "relicgoety:item/scalk_mask_flawless"
     }
-  }
+  ]
 }
