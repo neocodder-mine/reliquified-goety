@@ -76,7 +76,6 @@ final class ScalkMask {
                     cost, stat(ability, ScalkMaskItem.COOLDOWN, 2, 6) * 20,
                     ability.getRankModifierData(ScalkMaskItem.PIERCING_SOUND).isEnabled(),
                     ability.getRankModifierData(ScalkMaskItem.FOURFOLD).isEnabled());
-            player.setData(ReliquifiedGoety.SCALK_MASK_CAST, new ScalkMaskCast(now, preparation, false));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE,
                     SoundSource.PLAYERS, 1, 1);
         }
@@ -87,6 +86,11 @@ final class ScalkMask {
             return;
         }
         if (now < charge.readyAt) {
+            if (!ability.getRankModifierData(ScalkMaskItem.ECHOLOCATION).isEnabled()) {
+                clearCast(player);
+            } else if (player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST) == null || player.tickCount % 3 == 0) {
+                updateEcho(player, charge.range);
+            }
             if (player.tickCount % 5 == 0) {
                 player.displayClientMessage(Component.translatable("item.relicgoety.scalk_mask.charging",
                         (charge.readyAt - now + 19) / 20), true);
@@ -121,6 +125,19 @@ final class ScalkMask {
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM,
                 SoundSource.PLAYERS, 3, 1);
         player.displayClientMessage(Component.empty(), true);
+    }
+
+    private static void updateEcho(ServerPlayer player, int range) {
+        var targets = new HashSet<Integer>();
+        var area = player.getBoundingBox().inflate(range);
+        for (var mob : player.serverLevel().getEntitiesOfClass(LivingEntity.class, area,
+                entity -> entity.distanceToSqr(player) <= range * range && ResearchRelicItem.hostileTo(player, entity))) {
+            targets.add(mob.getId());
+        }
+        var previous = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
+        if (previous == null || !targets.equals(previous.targets())) {
+            player.setData(ReliquifiedGoety.SCALK_MASK_CAST, new ScalkMaskCast(targets));
+        }
     }
 
     private static void clearCast(ServerPlayer player) {

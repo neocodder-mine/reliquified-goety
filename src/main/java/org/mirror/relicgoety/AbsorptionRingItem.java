@@ -4,6 +4,7 @@ import it.hurts.sskirillss.relics.api.relics.abilities.AbilitiesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.ExperienceSourcesTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +34,13 @@ final class AbsorptionRingItem extends ResearchRelicItem {
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
         return super.primaryAbility()
+                .research(ResearchTemplate.builder()
+                        .star(0, 4, 7).star(1, 8, 10).star(2, 16, 15).star(3, 17, 20)
+                        .star(4, 11, 27).star(5, 4, 28).star(6, 2, 24).star(7, 8, 20)
+                        .star(8, 19, 8)
+                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4).link(4, 5).link(5, 6)
+                        .link(6, 7).link(7, 3).link(2, 8)
+                        .build())
                 .stat(stat(STEAL_CHANCE, 10, 12, 25))
                 .stat(stat(STEAL_AMOUNT, 10, 13, 25))
                 .stat(stat(LEECH_CHANCE, 5, 7, 15))
@@ -44,6 +52,13 @@ final class AbsorptionRingItem extends ResearchRelicItem {
     @Override
     AbilitiesTemplate.AbilitiesTemplateBuilder abilities() {
         return super.abilities().ability(upgradeableAbility(TORMENT)
+                .research(ResearchTemplate.builder()
+                        .star(0, 2, 12).star(1, 9, 9).star(2, 15, 6).star(3, 17, 12)
+                        .star(4, 12, 18).star(5, 6, 21).star(6, 4, 16).star(7, 13, 10)
+                        .star(8, 18, 22)
+                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4).link(4, 5).link(5, 6)
+                        .link(6, 0).link(1, 7).link(7, 4).link(4, 8)
+                        .build())
                 .stat(stat(SOUL_THRESHOLD, 300, 270, 150))
                 .stat(stat(HEALTH_THRESHOLD, 40, 36, 20))
                 .stat(stat(DAMAGE, 2, 3, 8))

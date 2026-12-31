@@ -5,6 +5,7 @@
   "mixins": ["LivingEntityMixin", "ProjectileWeaponItemMixin", "AbstractArrowMixin", "ServerMovementMixin", "ItemStackBreakMixin", "GhostPlayerMixin", "AreaEffectCloudMixin", "GoetySoulRewardMixin", "GoetyBulwarkMixin", "GoetyBulwarkDamageMixin", "GoetyWandMixin", "PlayerMeleeMixin"],
   "client": [
     "client.EcholocationMixin",
+    "client.EchoSectionMixin",
     "client.DiscordWidgetMixin",
     "client.TooltipBorderHandlerMixin",
     "client.RenderTypeAccess",

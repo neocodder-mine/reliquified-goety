@@ -1,16 +1,14 @@
 package org.mirror.relicgoety;
 
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
-record ScalkMaskCast(long startedAt, int durationTicks, boolean released) {
-    static final ScalkMaskCast EMPTY = new ScalkMaskCast(0, 0, false);
+record ScalkMaskCast(Set<Integer> targets) {
+    static final ScalkMaskCast EMPTY = new ScalkMaskCast(Set.of());
 
     static final StreamCodec<RegistryFriendlyByteBuf, ScalkMaskCast> STREAM_CODEC = StreamCodec.of(
-            (buffer, cast) -> {
-                buffer.writeLong(cast.startedAt());
-                buffer.writeVarInt(cast.durationTicks());
-                buffer.writeBoolean(cast.released());
-            },
-            buffer -> new ScalkMaskCast(buffer.readLong(), buffer.readVarInt(), buffer.readBoolean()));
+            (buffer, cast) -> buffer.writeCollection(cast.targets(), (buf, id) -> buf.writeVarInt(id)),
+            buffer -> new ScalkMaskCast(buffer.readCollection(HashSet::new, buf -> buf.readVarInt())));
 }

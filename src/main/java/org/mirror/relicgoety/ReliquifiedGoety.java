@@ -87,7 +87,7 @@ public final class ReliquifiedGoety {
             ATTACHMENTS.register("scalk_mask_state", () -> AttachmentType.builder(ScalkMask.State::new).build());
     static final Supplier<AttachmentType<ScalkMaskCast>> SCALK_MASK_CAST =
             ATTACHMENTS.register("scalk_mask_cast", () -> AttachmentType.builder(() -> ScalkMaskCast.EMPTY)
-                    .sync(ScalkMaskCast.STREAM_CODEC).build());
+                    .sync((holder, viewer) -> holder == viewer, ScalkMaskCast.STREAM_CODEC).build());
     static final Supplier<AttachmentType<ProtectiveBelt.State>> PROTECTIVE_BELT_STATE =
             ATTACHMENTS.register("protective_belt_state", () -> AttachmentType.builder(() -> ProtectiveBelt.State.EMPTY)
                     .serialize(ProtectiveBelt.State.CODEC).copyOnDeath().build());

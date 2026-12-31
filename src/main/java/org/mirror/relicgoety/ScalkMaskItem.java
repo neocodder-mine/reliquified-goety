@@ -47,12 +47,11 @@ final class ScalkMaskItem extends ResearchRelicItem {
                 .rankModifier(3, PIERCING_SOUND)
                 .rankModifier(5, FOURFOLD)
                 .research(ResearchTemplate.builder()
-                        .star(0, 20, 4).star(1, 20, 23).star(2, 17, 5).star(3, 17, 22)
-                        .star(4, 15, 6).star(5, 15, 21).star(6, 12, 7).star(7, 12, 21)
-                        .star(8, 10, 8).star(9, 10, 20).star(10, 8, 10).star(11, 8, 18)
-                        .star(12, 5, 11).star(13, 5, 17).star(14, 3, 13).star(15, 3, 15)
-                        .link(14, 15).link(12, 13).link(10, 11).link(8, 9).link(6, 7).link(4, 5)
-                        .link(2, 3).link(0, 1)
+                        .star(0, 3, 16).star(1, 8, 11).star(2, 10, 16).star(3, 8, 21)
+                        .star(4, 12, 7).star(5, 16, 16).star(6, 12, 25).star(7, 16, 4)
+                        .star(8, 20, 10).star(9, 20, 22).star(10, 16, 28).star(11, 20, 16)
+                        .link(0, 2).link(1, 2).link(2, 3).link(4, 5).link(5, 6).link(7, 8)
+                        .link(9, 10).link(2, 5).link(8, 11).link(11, 9).link(5, 11)
                         .build());
     }
 }

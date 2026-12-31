@@ -22,6 +22,12 @@ final class GhosteCloackItem extends ResearchRelicItem {
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
         return super.primaryAbility()
+                .research(ResearchTemplate.builder()
+                        .star(0, 11, 4).star(1, 19, 9).star(2, 18, 19).star(3, 11, 28)
+                        .star(4, 4, 20).star(5, 3, 9).star(6, 8, 15).star(7, 14, 15)
+                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4).link(4, 5).link(5, 0)
+                        .link(5, 6).link(6, 7).link(7, 1)
+                        .build())
                 .stat(stat(HIT_INTERVAL, 15, 12, 5))
                 .rankModifier(1, RESIDUAL_ENERGY);
     }

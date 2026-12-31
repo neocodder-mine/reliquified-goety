@@ -3,6 +3,7 @@ package org.mirror.relicgoety;
 import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -33,7 +34,15 @@ final class UnderwaterWhipItem extends ResearchRelicItem {
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
+        return super.primaryAbility()
+                .research(ResearchTemplate.builder()
+                        .star(0, 20, 6).star(1, 15, 3).star(2, 9, 4).star(3, 5, 10)
+                        .star(4, 4, 16).star(5, 9, 19).star(6, 15, 21).star(7, 16, 25)
+                        .star(8, 10, 28)
+                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4).link(4, 5).link(5, 6)
+                        .link(6, 7).link(7, 8)
+                        .build())
+                .activeContainers(RelicsRelicContainers.HANDS.get())
                 .stat(stat(RANGE, 4, 5, 8))
                 .stat(stat(COOLDOWN, 30, 28, 20).toBuilder()
                         .formatValue(value -> Math.round(value) / 20.0).build())

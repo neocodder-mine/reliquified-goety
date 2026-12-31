@@ -9,6 +9,7 @@ import it.hurts.sskirillss.relics.api.events.relic.abilities.ability.AbilityMode
 import it.hurts.sskirillss.relics.api.relics.RelicTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.AbilityTemplate;
 import it.hurts.sskirillss.relics.api.relics.abilities.stats.AbilityStatTemplate;
+import it.hurts.sskirillss.relics.items.relics.base.data.research.ResearchTemplate;
 import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
 import it.hurts.sskirillss.relics.init.RelicsRelicContainers;
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
@@ -65,7 +66,15 @@ public final class ResonanceBeadsItem extends ResearchRelicItem {
 
     @Override
     AbilityTemplate.AbilityTemplateBuilder primaryAbility() {
-        return super.primaryAbility().activeContainers(RelicsRelicContainers.HANDS.get())
+        return super.primaryAbility()
+                .research(ResearchTemplate.builder()
+                        .star(0, 3, 12).star(1, 6, 6).star(2, 14, 4).star(3, 18, 7)
+                        .star(4, 14, 10).star(5, 19, 19).star(6, 16, 25).star(7, 8, 27)
+                        .star(8, 4, 24).star(9, 8, 21).star(10, 11, 16)
+                        .link(0, 1).link(1, 2).link(2, 3).link(3, 4).link(4, 10).link(10, 9)
+                        .link(9, 8).link(8, 7).link(7, 6).link(6, 5)
+                        .build())
+                .activeContainers(RelicsRelicContainers.HANDS.get())
                 .stat(stat(GUARD, 2, 3, 6))
                 .modes(GUARD, QUICKEN)
                 .rankModifier(1, STEADY_RESONANCE)

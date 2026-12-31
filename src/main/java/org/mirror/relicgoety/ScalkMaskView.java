@@ -13,23 +13,24 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = ReliquifiedGoety.MOD_ID, value = Dist.CLIENT)
 public final class ScalkMaskView {
-    private static int echoRange;
     private static LocalPlayer lastPlayer;
     private static boolean held;
 
     private ScalkMaskView() {}
 
     public static boolean outlined(Entity entity) {
-        return echoRange > 0 && lastPlayer != null && entity.level() == lastPlayer.level()
-                && entity instanceof LivingEntity living && living.distanceToSqr(lastPlayer) <= echoRange * echoRange
-                && ResearchRelicItem.hostileTo(lastPlayer, living);
+        if (!held || lastPlayer == null || entity.level() != lastPlayer.level()
+                || !(entity instanceof LivingEntity living) || !living.isAlive()) {
+            return false;
+        }
+        var cast = lastPlayer.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
+        return cast != null && cast.targets().contains(entity.getId());
     }
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        echoRange = 0;
         if (player != lastPlayer) {
             lastPlayer = player;
             held = false;
@@ -39,14 +40,7 @@ public final class ScalkMaskView {
         }
         boolean charging = minecraft.screen == null && !minecraft.isPaused() && player.isAlive()
                 && !player.isSpectator() && minecraft.options.keyShift.isDown() && minecraft.options.keyUse.isDown();
-        var ability = charging ? ReliquifiedGoety.SCALK_MASK.get().equippedAbility(player, "head").orElse(null) : null;
-        boolean active = ability != null;
-        var cast = player.getExistingDataOrNull(ReliquifiedGoety.SCALK_MASK_CAST);
-        if (active && cast != null && !cast.released() && cast.durationTicks() > 0
-                && player.level().getGameTime() < cast.startedAt() + cast.durationTicks()
-                && ability.getRankModifierData(ScalkMaskItem.ECHOLOCATION).isEnabled()) {
-            echoRange = Math.clamp(Math.round(ResearchRelicItem.statValue(ability, ScalkMaskItem.RANGE)), 8, 15);
-        }
+        boolean active = charging && ReliquifiedGoety.SCALK_MASK.get().equippedAbility(player, "head").isPresent();
         if (active != held || active && player.tickCount % 10 == 0) {
             PacketDistributor.sendToServer(new ScalkMaskInput(active));
             held = active;
